@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Трекер жизни</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline'; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'">
 <meta name="claude:search" content="Личный трекер жизни на одном экране: индекс дня на шкале-полукруге, кольца сфер со значками, лента дня, привычки и неделя. Человек отмечает дела, добавляет задачи и привычки по дням недели, фильтрует по сфере и листает дни. Сдержанный графитовый экран, есть светлая тема. Также: трекер привычек, планировщик дня, habit tracker, life dashboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0e1011">
@@ -119,24 +120,104 @@ dialog{max-height:calc(100dvh - 24px);overflow:auto}input[type=date]{-webkit-app
 </head>
 <body>
 <script>
-// хранилище в браузере вместо базы Claude; seed нужен только при первом открытии
+// core
+// Каждое поле и каждая отметка помнит время своей правки. При слиянии двух устройств побеждает поздняя правка,
+// удаление — тоже правка. o — документы, t — время правки полей, d — время удаления документов.
+const keys=(...a)=>new Set(a.flatMap(x=>Object.keys(x||{}))),J=JSON.stringify;
+const cells=doc=>{const r={};for(const f in doc)if(f!=='marks')r[f]=doc[f];for(const k in doc.marks)r['marks/'+k]=doc.marks[k];return r};
+const build=c=>{const r={};for(const k in c)if(!k.startsWith('marks/'))r[k]=c[k];if(r.kind==='habit'){r.marks={};for(const k in c)if(k.startsWith('marks/'))r.marks[k.slice(6)]=c[k]}return r};
+const canon=x=>J(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+const good=d=>!!d&&(d.kind==='sphere'?typeof d.name==='string':typeof d.title==='string'&&(d.kind==='task'?typeof d.date==='string':d.kind==='habit'&&Array.isArray(d.days)&&typeof d.from==='string'&&!!d.marks&&typeof d.marks==='object'));
+function stamp(a,b,m,ts,del=ts){
+  for(const id of keys(a,b)){
+    if(!b[id]){m.d[id]=del;delete m.t[id];continue}
+    const x=cells(a[id]||{}),y=cells(b[id]),t=m.t[id]??={};
+    for(const k of keys(x,y))if(J(x[k])!==J(y[k])||!(k in t))t[k]=ts;
+  }
+}
+function join(A,B){
+  const R={o:{},t:{},d:{}};
+  for(const id of keys(A.t,B.t,A.d,B.d)){
+    const x=A.t[id]||{},y=B.t[id]||{},p=cells(A.o[id]||{}),q=cells(B.o[id]||{}),d=Math.max(A.d[id]||0,B.d[id]||0),t={},c={};let top=0;
+    for(const k of keys(x,y)){
+      const i=x[k]??-1,j=y[k]??-1,v=i>j||i===j&&(J(p[k])??'')>=(J(q[k])??'')?p[k]:q[k];
+      t[k]=Math.max(i,j);top=Math.max(top,t[k]);if(v!==undefined)c[k]=v;
+    }
+    if(d)R.d[id]=d;
+    const doc=build(c);if(top>d&&good(doc)){R.t[id]=t;R.o[id]=doc}
+  }
+  return R;
+}
+// до включения синхронизации времени правок не было: нетронутый пример слабее любой правки человека
+function first(base,now){const m={t:{},d:{}};stamp({},base,m,1);stamp(base,now,m,2,1.5);return m}
+// end core
+
+// хранилище в браузере вместо базы Claude; START нужен только при первом открытии
 const store=(()=>{
-  const KEY='life-tracker',subs=[],read=()=>JSON.parse(localStorage.getItem(KEY)),write=o=>localStorage.setItem(KEY,JSON.stringify(o));
-  const merge=(a,b)=>{a={...a};for(const k in b)a[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?merge(a[k]||{},b[k]):b[k];return a};
-  const fire=()=>{const o=read()||{};subs.forEach(f=>f({docs:Object.keys(o).map(id=>({id,data:()=>o[id]})),metadata:{fromCache:false}}))};
-  const edit=fn=>{const o=read()||{};fn(o);write(o);fire()};
-  const doc=(id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8))=>({id,set:async d=>edit(o=>o[id]=d),update:async d=>edit(o=>{if(o[id])o[id]=merge(o[id],d)}),delete:async()=>edit(o=>delete o[id])});
-  addEventListener('storage',e=>{if(e.key===KEY)fire()});
-  const ok=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.values(o).every(d=>d&&(d.kind==='sphere'?typeof d.name==='string':typeof d.title==='string'&&(d.kind==='task'?typeof d.date==='string':d.kind==='habit'&&Array.isArray(d.days)&&typeof d.from==='string'&&d.marks&&typeof d.marks==='object')));
-  return{dump:()=>localStorage.getItem(KEY),load:text=>{const o=JSON.parse(text);if(!ok(o)||!Object.keys(o).length)throw Error('bad copy');write(o);fire()},use:async n=>{if(!read())write({"s-discipline": {"at": 1, "color": 0, "kind": "sphere", "name": "Дисциплина"}, "s-growth": {"at": 2, "color": 1, "kind": "sphere", "name": "Развитие"}, "s-strength": {"at": 3, "color": 2, "kind": "sphere", "name": "Сила"}, "s-health": {"at": 4, "color": 3, "kind": "sphere", "name": "Здоровье"}, "s-mind": {"at": 5, "color": 4, "kind": "sphere", "name": "Интеллект"}, "s-money": {"at": 6, "color": 5, "kind": "sphere", "name": "Финансы"}, "h-plan": {"at": 11, "days": [0, 1, 2, 3, 4, 5, 6], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-discipline", "title": "План на день с утра", "to": null}, "h-learn": {"at": 12, "days": [0, 1, 2, 3, 4], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-growth", "title": "Учиться новому 30 минут", "to": null}, "h-gym": {"at": 13, "days": [0, 2, 4], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-strength", "title": "Силовая тренировка", "to": null}, "h-steps": {"at": 14, "days": [0, 1, 2, 3, 4, 5, 6], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-health", "title": "Пройти 10 000 шагов", "to": null}, "h-read": {"at": 15, "days": [0, 1, 2, 3, 4, 5, 6], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-mind", "title": "Читать 20 минут", "to": null}, "h-spend": {"at": 16, "days": [0, 1, 2, 3, 4, 5, 6], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-money", "title": "Записать траты", "to": null}});return n==='db'?{collection:()=>({doc,onSnapshot:f=>{subs.push(f);fire()}})}:{id:async()=>'local'}}};
+  const START={"s-discipline": {"at": 1, "color": 0, "kind": "sphere", "name": "Дисциплина"}, "s-growth": {"at": 2, "color": 1, "kind": "sphere", "name": "Развитие"}, "s-strength": {"at": 3, "color": 2, "kind": "sphere", "name": "Сила"}, "s-health": {"at": 4, "color": 3, "kind": "sphere", "name": "Здоровье"}, "s-mind": {"at": 5, "color": 4, "kind": "sphere", "name": "Интеллект"}, "s-money": {"at": 6, "color": 5, "kind": "sphere", "name": "Финансы"}, "h-plan": {"at": 11, "days": [0, 1, 2, 3, 4, 5, 6], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-discipline", "title": "План на день с утра", "to": null}, "h-learn": {"at": 12, "days": [0, 1, 2, 3, 4], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-growth", "title": "Учиться новому 30 минут", "to": null}, "h-gym": {"at": 13, "days": [0, 2, 4], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-strength", "title": "Силовая тренировка", "to": null}, "h-steps": {"at": 14, "days": [0, 1, 2, 3, 4, 5, 6], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-health", "title": "Пройти 10 000 шагов", "to": null}, "h-read": {"at": 15, "days": [0, 1, 2, 3, 4, 5, 6], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-mind", "title": "Читать 20 минут", "to": null}, "h-spend": {"at": 16, "days": [0, 1, 2, 3, 4, 5, 6], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-money", "title": "Записать траты", "to": null}},BASE={"s-discipline": {"at": 1, "color": 0, "kind": "sphere", "name": "Дисциплина"}, "s-growth": {"at": 2, "color": 1, "kind": "sphere", "name": "Развитие"}, "s-strength": {"at": 3, "color": 2, "kind": "sphere", "name": "Сила"}, "s-health": {"at": 4, "color": 3, "kind": "sphere", "name": "Здоровье"}, "s-mind": {"at": 5, "color": 4, "kind": "sphere", "name": "Интеллект"}, "s-money": {"at": 6, "color": 5, "kind": "sphere", "name": "Финансы"}, "h-plan": {"at": 11, "days": [0, 1, 2, 3, 4, 5, 6], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-discipline", "title": "План на день с утра", "to": null}, "h-learn": {"at": 12, "days": [0, 1, 2, 3, 4], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-growth", "title": "Учиться новому 30 минут", "to": null}, "h-gym": {"at": 13, "days": [0, 2, 4], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-strength", "title": "Силовая тренировка", "to": null}, "h-steps": {"at": 14, "days": [0, 1, 2, 3, 4, 5, 6], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-health", "title": "Пройти 10 000 шагов", "to": null}, "h-read": {"at": 15, "days": [0, 1, 2, 3, 4, 5, 6], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-mind", "title": "Читать 20 минут", "to": null}, "h-spend": {"at": 16, "days": [0, 1, 2, 3, 4, 5, 6], "from": "2027-01-01", "kind": "habit", "marks": {}, "sphere": "s-money", "title": "Записать траты", "to": null}};
+  const KEY='life-tracker',META=KEY+'-meta',TOKEN=KEY+'-key',URL_='https://api.github.com/repos/Ntrx1882/life-tracker-data/contents/data.json';
+  const get=k=>JSON.parse(localStorage.getItem(k)),subs=[];
+  const state=()=>({o:get(KEY)||{},...(get(META)||{t:{},d:{}})});
+  const commit=s=>{localStorage.setItem(KEY,J(s.o));localStorage.setItem(META,J({t:s.t,d:s.d}))};
+  const fire=()=>{const o=get(KEY)||{};subs.forEach(f=>f({docs:Object.keys(o).map(id=>({id,data:()=>o[id]})),metadata:{fromCache:false}}))};
+  const tick=s=>Math.max(Date.now(),1+Math.max(0,...Object.values(s.d),...Object.values(s.t).map(t=>Math.max(0,...Object.values(t)))));
+  const edit=fn=>{const s=state(),b=structuredClone(s.o),n=fn(b)||b;stamp(s.o,n,s,tick(s));s.o=n;commit(s);fire();later()};
+  const deep=(a,b)=>{a={...a};for(const k in b)a[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?deep(a[k]||{},b[k]):b[k];return a};
+  const doc=(id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8))=>({id,set:async d=>edit(o=>{o[id]=d}),update:async d=>edit(o=>{if(o[id])o[id]=deep(o[id],d)}),delete:async()=>edit(o=>{delete o[id]})});
+  addEventListener('storage',e=>{if(e.key===KEY)fire();if(e.key===TOKEN)tell()});
+
+  let busy=null,again=false,timer=0,status={code:'',at:0},watch=()=>{};
+  const token=()=>localStorage.getItem(TOKEN)||'',tell=(code=status.code)=>{status={code,at:code==='ok'?Date.now():status.at};watch({...status,on:!!token()})};
+  const call=(method,body)=>fetch(URL_,{method,cache:'no-store',headers:{Authorization:'Bearer '+token(),Accept:'application/vnd.github+json'},body:body&&J(body)});
+  const check=r=>{if(!r.ok)throw r.status===401?'key':r.status===403||r.status===404?'rights':'net';return r};
+  const enc=s=>{let b='';for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c);return btoa(b)};
+  const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+  async function run(){
+    for(let i=0;;i++){
+      const f=await check(await call('GET')).json();
+      // shortcut: GitHub отдаёт так файлы до 1 МБ (несколько лет отметок); потом перейти на чтение raw
+      if(!f.content)throw 'data';
+      let far;try{far={o:{},t:{},d:{},...JSON.parse(dec(f.content))}}catch{throw 'data'}
+      const mine=state(),all=join(mine,far);
+      if(canon(all)!==canon(mine)){commit(all);fire()}
+      if(canon(all)===canon(far))return;
+      const w=await call('PUT',{message:'Отметки',content:enc(J(all)),sha:f.sha});
+      if((w.status===409||w.status===422)&&i<4)continue; // второе устройство записало раньше: взять его правки и повторить
+      check(w);return;
+    }
+  }
+  function sync(){
+    if(!token())return Promise.resolve();
+    if(busy){again=true;return busy}
+    tell('run');
+    return busy=run().then(()=>'ok',e=>typeof e==='string'?e:'net').then(c=>{busy=null;tell(c);if(again){again=false;later()}});
+  }
+  const later=()=>{clearTimeout(timer);if(token())timer=setTimeout(sync,700)};
+  addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{clearTimeout(timer);sync()});
+  setInterval(()=>{if(document.visibilityState==='visible')sync()},30000);
+
+  return{
+    dump:()=>localStorage.getItem(KEY),
+    load:text=>{const o=JSON.parse(text);if(!o||typeof o!=='object'||Array.isArray(o)||!Object.keys(o).length||!Object.values(o).every(good))throw Error('bad copy');edit(()=>o)},
+    watch:f=>{watch=f;tell()},sync,
+    connect:async k=>{await busy;localStorage.setItem(TOKEN,k);await sync();const c=status.code;if(c==='key'||c==='rights'){localStorage.removeItem(TOKEN);tell(c)}},
+    disconnect:()=>{localStorage.removeItem(TOKEN);tell('')},
+    use:async n=>{
+      if(n!=='db')return{id:async()=>'local'};
+      if(!get(KEY))localStorage.setItem(KEY,J(START));
+      if(!get(META))localStorage.setItem(META,J(first(BASE,get(KEY))));
+      sync();
+      return{collection:()=>({doc,onSnapshot:f=>{subs.push(f);fire()}})};
+    }
+  };
 })();
 </script>
 <div id="app">
-  <nav class="pan" aria-label="Сферы"><small>Сферы</small><div id="nav" style="display:grid;gap:2px"></div><button id="cfg" disabled>Настроить сферы</button></nav>
+  <nav class="pan" aria-label="Сферы"><small>Сферы</small><div id="nav" style="display:grid;gap:2px"></div><button id="cfg" disabled>Настройки</button></nav>
   <div class="main">
     <div class="pan bar"><h1>Главная</h1>
       <div class="tabs" id="tabs" role="group" aria-label="День"><button data-d="-1">Вчера</button><button data-d="0">Сегодня</button><button data-d="1">Завтра</button></div>
-      <div class="tools"><button class="rnd sm" id="cfg2" aria-label="Настроить сферы" disabled></button><button class="rnd" id="mode" aria-label="Сменить тему"></button><button class="go" id="add" disabled>+ Добавить</button></div></div>
+      <div class="tools"><button class="rnd sm" id="cfg2" aria-label="Настройки" disabled></button><button class="rnd" id="mode" aria-label="Сменить тему"></button><button class="go" id="add" disabled>+ Добавить</button></div></div>
     <p id="note" role="status">Загружаю отметки…</p>
     <div class="pan idx">
       <div class="dial"><svg id="dial" viewBox="0 0 220 124" aria-hidden="true"></svg><b><span id="index">—</span><i id="pc">%</i></b></div>
@@ -166,6 +247,9 @@ const store=(()=>{
   <h2 id="s-head">Сферы</h2><small>Нажми на значок, чтобы сменить его и цвет</small>
   <ul id="s-list"></ul>
   <form class="new" id="s-form"><input id="s-new" maxlength="40" placeholder="Новая сфера" aria-label="Новая сфера" required><button class="go">Добавить</button></form>
+  <h2>Синхронизация</h2><small id="y-text" role="status"></small>
+  <form class="new" id="y-form"><input type="password" id="y-key" placeholder="Ключ доступа" aria-label="Ключ доступа" autocomplete="off" required><button class="go">Подключить</button></form>
+  <div class="copy" id="y-on"><button class="soft" id="y-now">Обновить сейчас</button><button class="del" id="y-off">Отключить</button></div>
   <h2>Копия</h2><small>Сферы, дела и отметки одним файлом: для переноса на другое устройство или про запас</small>
   <div class="copy"><button class="soft" id="k-save">Сохранить копию</button><label class="soft" for="k-file">Загрузить копию<input type="file" id="k-file" accept=".json,application/json"></label></div>
   <div class="row"><button class="soft" id="s-close">Готово</button></div>
@@ -317,6 +401,14 @@ $('k-save').onclick=async()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Копия в Загрузках: '+name)};
 $('k-file').onchange=async e=>{const f=e.target.files[0],old=store.dump();e.target.value='';if(!f)return;$('sph').close();
   try{store.load(await f.text());toast('Копия загружена вместо прежних дел',()=>store.load(old))}catch{toast('Это не копия трекера, ничего не изменилось')}};
+const SAY={run:'Обновляю…',net:'Нет связи. Отметки здесь сохранены, отправлю позже',key:'Ключ не подходит или истёк. Вставь новый',rights:'У ключа нет доступа: нужен репозиторий life-tracker-data и Contents: Read and write',data:'Хранилище на GitHub повреждено, отметки здесь целы'};let was='';
+store.watch(({code,at,on})=>{
+  $('y-form').hidden=on;$('y-on').hidden=!on;
+  $('y-text').textContent=code==='ok'?'Включена, обновлено в '+new Date(at).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}):SAY[code]||(on?'Включена':'Общие дела и отметки на компьютере и телефоне');
+  if(on&&code!==was&&['key','rights','data'].includes(code))toast('Синхронизация остановилась: открой «Настройки»');
+  if(code!=='run')was=code});
+$('y-form').onsubmit=async e=>{e.preventDefault();const k=$('y-key').value.trim();$('y-key').value='';if(k)await store.connect(k)};
+$('y-now').onclick=()=>store.sync();$('y-off').onclick=()=>store.disconnect();
 $('s-close').onclick=()=>$('sph').close();
 $('s-form').onsubmit=e=>{e.preventDefault();const name=$('s-new').value.trim();if(!name||!col)return;
   const used=spheres().map(s=>s.color),free=LOOK.findIndex((_,n)=>!used.includes(n));
