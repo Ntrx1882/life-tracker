@@ -199,7 +199,7 @@ const store=(()=>{
   return{
     dump:()=>localStorage.getItem(KEY),
     load:text=>{const o=JSON.parse(text);if(!o||typeof o!=='object'||Array.isArray(o)||!Object.keys(o).length||!Object.values(o).every(good))throw Error('bad copy');edit(()=>o)},
-    watch:f=>{watch=f;tell()},sync,
+    watch:f=>{watch=f;tell()},sync,key:token,
     connect:async k=>{await busy;localStorage.setItem(TOKEN,k);await sync();const c=status.code;if(c==='key'||c==='rights'){localStorage.removeItem(TOKEN);tell(c)}},
     disconnect:()=>{localStorage.removeItem(TOKEN);tell('')},
     use:async n=>{
@@ -246,7 +246,7 @@ const store=(()=>{
 <dialog id="sph" aria-labelledby="s-head"><div>
   <h2>Синхронизация</h2><small id="y-text" role="status"></small>
   <form class="new" id="y-form"><input type="password" id="y-key" placeholder="Ключ доступа" aria-label="Ключ доступа" autocomplete="off" required><button class="go">Подключить</button></form>
-  <div class="copy" id="y-on"><button class="soft" id="y-now">Обновить сейчас</button><button class="del" id="y-off">Отключить</button></div>
+  <div class="copy" id="y-on"><button class="soft" id="y-now">Обновить сейчас</button><button class="soft" id="y-copy">Скопировать ключ</button><button class="del" id="y-off">Отключить</button></div>
   <h2 id="s-head">Сферы</h2><small>Нажми на значок, чтобы сменить его и цвет</small>
   <ul id="s-list"></ul>
   <form class="new" id="s-form"><input id="s-new" maxlength="40" placeholder="Новая сфера" aria-label="Новая сфера" required><button class="go">Добавить</button></form>
@@ -408,7 +408,10 @@ store.watch(({code,at,on})=>{
   if(on&&code!==was&&['key','rights','data'].includes(code))toast('Синхронизация остановилась: открой «Настройки»');
   if(code!=='run')was=code});
 $('y-form').onsubmit=async e=>{e.preventDefault();const k=$('y-key').value.trim();$('y-key').value='';if(k)await store.connect(k)};
-$('y-now').onclick=()=>store.sync();$('y-off').onclick=()=>store.disconnect();
+$('y-now').onclick=()=>store.sync();
+// у Safari и у иконки на iPhone разная память: ключ переносится через буфер
+$('y-copy').onclick=async()=>{let t='Ключ скопирован';try{await navigator.clipboard.writeText(store.key())}catch{t='Не скопировалось'}$('y-copy').textContent=t;setTimeout(()=>$('y-copy').textContent='Скопировать ключ',3000)};
+$('y-off').onclick=()=>store.disconnect();
 $('s-close').onclick=()=>$('sph').close();
 $('s-form').onsubmit=e=>{e.preventDefault();const name=$('s-new').value.trim();if(!name||!col)return;
   const used=spheres().map(s=>s.color),free=LOOK.findIndex((_,n)=>!used.includes(n));
