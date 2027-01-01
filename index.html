@@ -55,10 +55,10 @@ small,.dim{font-size:14px;color:var(--dim)}[hidden]{display:none!important}svg{d
 textarea{width:100%;flex:1;min-height:92px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--field);resize:none;font-size:16px}
 #found{display:flex;flex-wrap:wrap;gap:6px}#found li{padding:6px 12px;border-radius:14px;background:var(--soft);font-size:15px}#found b{color:var(--act);font-weight:500}
 #todo li,#habits li{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--line)}#todo li:first-child,#habits li:first-child{border:0}
-#todo time{width:46px;color:var(--dim);font-size:15px}.t{flex:1;font-size:17px;font-weight:500;overflow-wrap:anywhere}.done .t{color:var(--dim);text-decoration:line-through;font-weight:400}
+#todo time{width:46px;color:var(--dim);font-size:15px}.t{flex:1;font-size:17px;font-weight:500;overflow-wrap:anywhere}.out .t,.out time{color:var(--dim)}.out .t{font-weight:400}.done .t{color:var(--dim);text-decoration:line-through;font-weight:400}
 .chk{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -9px;cursor:pointer}
-.chk input{appearance:none;width:26px;height:26px;margin:0;border:1.5px solid var(--dim);border-radius:50%;cursor:pointer}
-.chk input:checked{border-color:transparent;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.5 3.5L17 9'/%3E%3C/svg%3E")}
+.chk input,#p-list input{appearance:none;width:26px;height:26px;margin:0;border:1.5px solid var(--dim);border-radius:50%;cursor:pointer}
+.chk input:checked,#p-list input:checked{border-color:transparent;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.5 3.5L17 9'/%3E%3C/svg%3E")}
 .sq{display:flex;gap:4px}.sq i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--dim);font:500 13px/1 "Helvetica Neue",Helvetica,Arial,sans-serif}.sq .y{background:var(--fill);color:var(--onact)}.sq .now{box-shadow:0 0 0 1.5px var(--act)}
 #cups{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;align-items:end}#cups svg{width:100%;max-width:40px;margin:auto;overflow:visible}#cups .pour{animation:pour .45s cubic-bezier(.2,.7,.3,1)}@keyframes pour{from{transform:translateY(34px)}}
 #drinks{display:flex;flex-wrap:wrap;gap:6px}#drinks button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border-radius:22px;background:var(--soft);font-size:15px}#drinks button:hover{filter:brightness(1.2)}#drinks i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff40,0 0 0 1px #00000026}
@@ -78,6 +78,7 @@ textarea{width:100%;flex:1;min-height:92px;padding:12px 14px;border:1px solid va
 #wheel{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}#wheel header{grid-column:1/-1}#radar{width:100%;max-width:440px;margin:auto;overflow:visible}#radar text{fill:var(--ink);font-size:13px}
 #rate{display:grid;gap:4px}#rate label{display:grid;grid-template-columns:110px minmax(0,1fr) 24px;gap:12px;align-items:center;min-height:44px}#rate b{text-align:right}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--fill);background:none}
 dialog{width:min(460px,calc(100vw - 24px));border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--pop);color:var(--ink)}
+#p-list li{border-top:1px solid var(--line)}#p-list li:first-child{border:0}#p-list label{display:flex;align-items:center;gap:12px;min-height:52px;font-size:17px;cursor:pointer}#p-list span{flex:1;overflow-wrap:anywhere}#p-list small{display:block}#p-list input{flex:none}
 dialog::backdrop{background:#000000a6}
 dialog form,dialog>div{display:grid;gap:14px}
 dialog label{display:grid;gap:5px;font-size:15px}
@@ -103,7 +104,7 @@ button.t{align-self:stretch;text-align:left}button.t:hover{color:var(--act)}.t s
 .chk input:disabled{opacity:.35;cursor:default}button:disabled{opacity:.45;cursor:default}
 .none{color:var(--dim)}.sq .no{opacity:.35}
 #note{padding:0 8px;color:var(--dim)}
-#hero .row{margin-top:14px}#hero .row .rnd{font-size:18px}#hero .row .soft{padding:0 12px}#d-today:disabled{opacity:1}.aim{min-height:44px;margin:-14px 0;padding:0 4px;color:var(--dim);font-size:16px;text-decoration:underline dotted;text-underline-offset:4px}.aim:hover{color:var(--act)}.ring .aim{font-size:14px;margin:-10px 0 -14px}
+#hero .row{margin-top:14px}#d-plan{margin-top:12px}#hero .row .rnd{font-size:18px}#hero .row .soft{padding:0 12px}#d-today:disabled{opacity:1}.aim{min-height:44px;margin:-14px 0;padding:0 4px;color:var(--dim);font-size:16px;text-decoration:underline dotted;text-underline-offset:4px}.aim:hover{color:var(--act)}.ring .aim{font-size:14px;margin:-10px 0 -14px}
 .pm{display:flex;gap:8px}.pm .soft{flex:1;padding:0 8px}
 .day0{display:flex;flex-direction:column;gap:3px;padding:3px;min-height:30px}.day0.now{background:var(--soft)}.day0 button{padding:5px 8px;border-radius:9px;background:var(--off);font-size:14px;line-height:1.2;text-align:left;overflow-wrap:anywhere}
 button.ev{display:flex;flex-direction:column;align-items:flex-start;text-align:left}.ev.ok,.day0 .ok{opacity:.6;text-decoration:line-through}.wk [aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--act)}
@@ -228,7 +229,7 @@ const store=(()=>{
     <div class="tools"><button class="rnd" id="cfg2" aria-label="Настройки" disabled></button><button class="rnd" id="mode" aria-label="Сменить тему"></button><button class="go" id="add" disabled>+ Добавить</button></div></div>
   <p id="note" role="status">Загружаю отметки…</p>
   <main class="grid" id="p-day">
-    <section class="pan card" id="hero" aria-label="День"><div class="date"><b id="d-num"></b><span id="d-mon"></span><p id="d-sum"></p><div class="row"><button class="rnd" data-go="-1" aria-label="Предыдущий день">←</button><button class="soft" id="d-today"></button><button class="rnd" data-go="1" aria-label="Следующий день">→</button></div></div><div class="ring" style="width:150px"><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="49"/><circle id="d-arc" cx="55" cy="55" r="49" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div><div class="big" style="font-size:38px"><span id="d-pct"></span><i id="d-pc">%</i></div><small>день</small></div></div></section>
+    <section class="pan card" id="hero" aria-label="День"><div class="date"><b id="d-num"></b><span id="d-mon"></span><p id="d-sum"></p><div class="row"><button class="rnd" data-go="-1" aria-label="Предыдущий день">←</button><button class="soft" id="d-today"></button><button class="rnd" data-go="1" aria-label="Следующий день">→</button></div><button id="d-plan" disabled></button></div><div class="ring" style="width:150px"><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="49"/><circle id="d-arc" cx="55" cy="55" r="49" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div><div class="big" style="font-size:38px"><span id="d-pct"></span><i id="d-pc">%</i></div><small>день</small></div></div></section>
     <section class="pan card" id="dump" aria-label="Разгрузить голову"><header data-i="M12 4v9M8.500 9.500L12 13l3.500-3.500M4 15v4h16v-4"><h2>Разгрузить голову</h2><small>Каждое дело с новой строки</small></header><textarea id="dump-t" aria-label="Дела, каждое с новой строки" placeholder="Забрать посылку завтра в 12:00&#10;Записаться к врачу в понедельник&#10;Купить лампочки"></textarea><ul id="found" role="status"></ul><div class="row end"><button class="go" id="dump-go">Разложить по дням</button></div></section>
     <section class="pan card" id="todo" aria-label="Дела на день"><header data-i="M4 6l1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M12 6h8M12 12h8M12 18h8"><h2>Дела на день</h2><small id="todo-n"></small></header><ul id="l-task"></ul><form class="row end" id="quick"><input id="q-t" maxlength="200" placeholder="Например, созвон в 19:00" aria-label="Новое дело"><button class="rnd on" aria-label="Добавить дело">+</button></form></section>
     <section class="pan card" id="water" aria-label="Напитки"><header data-i="M6 4h12l-1.500 16h-9zM6.700 11h10.600"><h2>Напитки</h2><small id="w-s"></small></header><div class="row" style="justify-content:space-between"><div class="big"><span id="w-n"></span></div><button class="aim" id="w-g" title="Изменить цель" style="margin-right:auto"></button><button class="rnd" id="w-" data-log aria-label="Убрать последний напиток">−</button></div><div id="cups" aria-hidden="true"></div><div id="drinks" class="end" role="group" aria-label="Добавить напиток"></div></section>
@@ -270,6 +271,10 @@ const store=(()=>{
   <div class="copy"><button class="soft" id="k-save">Сохранить копию</button><label class="soft" for="k-file">Загрузить копию<input type="file" id="k-file" accept=".json,application/json"></label></div>
   <div class="row"><button class="soft" id="s-close">Готово</button></div>
 </div></dialog>
+<dialog id="plan" aria-labelledby="p-head"><form id="p-form"><h2 id="p-head"></h2><p class="dim">Отметь, что сделаешь. Процент считается только по плану</p>
+  <ul id="p-list"></ul>
+  <label>Ещё дела, каждое с новой строки<textarea id="p-new" rows="2" placeholder="Позвонить маме в 18:00"></textarea></label>
+  <div class="row"><b id="p-n" role="status"></b><button type="button" class="soft" id="p-no">Отмена</button><button class="go">Сохранить</button></div></form></dialog>
 <dialog id="ask" aria-labelledby="a-head"><form id="a-form"><h2 id="a-head"></h2><div id="a-fields" style="display:grid;gap:14px"></div>
   <div class="row"><button type="button" class="del" id="a-del">Удалить</button><button type="button" class="soft" id="a-no">Отмена</button><button class="go">Сохранить</button></div></form></dialog>
 <div id="toast" role="status" hidden><span id="t-text"></span><button id="t-undo">Вернуть</button></div>
@@ -287,11 +292,12 @@ function due(i,d,today){
 }
 const isDone=(i,d)=>i.kind==='habit'?!!i.marks?.[d]:i.doneOn===d;
 const pct=(list,d)=>list.length?Math.round(list.filter(i=>isDone(i,d)).length/list.length*100):null;
-function streak(h,d){
+// skip(x) — привычка в тот день не входила в план: пропуск серию не рвёт
+function streak(h,d,skip=()=>false){
   let n=0;
   for(let x=d;x>=h.from;x=shift(x,-1)){
     if(!h.days.includes(wd(x)))continue;
-    if(isDone(h,x))n++;else if(x!==d)break; // сегодняшний день ещё не пропущен
+    if(isDone(h,x))n++;else if(x!==d&&!skip(x))break; // сегодняшний день ещё не пропущен
   }
   return n;
 }
@@ -340,7 +346,9 @@ let today=iso(new Date()),sel=today,docs=[],col=null,editing=null,undo=null,toas
 
 const spheres=()=>docs.filter(x=>x.kind==='sphere').sort((a,b)=>a.at-b.at);
 const items=(kind,d)=>docs.filter(i=>i.kind===kind&&due(i,d,today)).sort((a,b)=>a.at-b.at);
-const onDay=d=>[...items('task',d),...items('habit',d)];
+const allDay=d=>[...items('task',d),...items('habit',d)];
+// План дня хранит то, что в него НЕ вошло (log.out): дело, добавленное позже, попадает в план само. Нет плана — считается всё.
+const outOf=d=>log(d).out,inPlan=(i,d)=>!outOf(d)?.includes(i.id),onDay=d=>allDay(d).filter(i=>inPlan(i,d));
 const find=id=>docs.find(x=>x.id===id);
 
 // записи в один документ идут строго по очереди
@@ -383,13 +391,13 @@ let poured='';
 
 const byTime=(a,b)=>(a.time||'99').localeCompare(b.time||'99')||a.at-b.at;
 function rows(){
-  const tasks=items('task',sel).sort(byTime),habits=items('habit',sel).sort(byTime),off=sel>today||!col?' disabled':'';
+  const own=i=>inPlan(i,sel),order=(a,b)=>own(b)-own(a)||byTime(a,b),tasks=items('task',sel).sort(order),habits=items('habit',sel).sort(order),mine=tasks.filter(own),cls=i=>(isDone(i,sel)?'done':'')+(own(i)?'':' out'),off=sel>today||!col?' disabled':'';
   const chk=i=>`<label class="chk"><input type="checkbox" id="c-${esc(i.id)}" data-id="${esc(i.id)}" aria-label="Выполнено: ${esc(i.title)}"${isDone(i,sel)?' checked':''}${off}></label>`;
   const ttl=(i,more)=>`<button class="t" id="b-${esc(i.id)}" data-edit="${esc(i.id)}" title="Изменить">${esc(i.title)}${more?`<small>${esc(more)}</small>`:''}</button>`;
-  $('todo-n').textContent=tasks.length?`${tasks.filter(i=>isDone(i,sel)).length} из ${tasks.length}`:'';
-  html('l-task',tasks.map(i=>`<li class="${isDone(i,sel)?'done':''}"><time>${esc(i.time||'—')}</time>${ttl(i,i.date<sel?'с '+long(i.date):'')}${chk(i)}</li>`).join('')||'<li class="none">На этот день дел нет</li>');
-  html('l-habit',habits.map(i=>{const k=streak(i,sel);
-    return`<li class="${isDone(i,sel)?'done':''}">${chk(i)}${ttl(i,[i.time,k>1?plural(k,'раз','раза','раз')+' подряд':''].filter(Boolean).join(', '))}<span class="sq" aria-hidden="true">${Array.from({length:7},(_,n)=>{const d=shift(sel,n-6);return`<i class="${isDone(i,d)?'y':due(i,d,today)?'':'no'}${n===6?' now':''}">${day(d).getDate()}</i>`}).join('')}</span></li>`}).join('')||'<li class="none">На этот день привычек нет</li>');
+  $('todo-n').textContent=mine.length?`${mine.filter(i=>isDone(i,sel)).length} из ${mine.length}`:'';
+  html('l-task',tasks.map(i=>`<li class="${cls(i)}"><time>${esc(i.time||'—')}</time>${ttl(i,[own(i)?'':'не в плане',i.date<sel?'с '+long(i.date):''].filter(Boolean).join(', '))}${chk(i)}</li>`).join('')||'<li class="none">На этот день дел нет</li>');
+  html('l-habit',habits.map(i=>{const k=streak(i,sel,d=>!inPlan(i,d));
+    return`<li class="${cls(i)}">${chk(i)}${ttl(i,[own(i)?'':'не в плане',i.time,k>1?plural(k,'раз','раза','раз')+' подряд':''].filter(Boolean).join(', '))}<span class="sq" aria-hidden="true">${Array.from({length:7},(_,n)=>{const d=shift(sel,n-6);return`<i class="${isDone(i,d)?'y':due(i,d,today)?'':'no'}${n===6?' now':''}">${day(d).getDate()}</i>`}).join('')}</span></li>`}).join('')||'<li class="none">На этот день привычек нет</li>');
 }
 function cards(){
   const L=log(sel),G=goalOf(),S=set(),dr=drinks(sel),last7=Array.from({length:7},(_,i)=>shift(sel,i-6));
@@ -440,7 +448,8 @@ function draw(){
   const[num1,...mon]=long(sel).split(' ');
   $('d-num').textContent=num1;$('d-mon').textContent=mon.join(' ')+', '+fmt(sel,{weekday:'long'});
   $('d-today').textContent=Math.abs(diff)<2?['Вчера','Сегодня','Завтра'][diff+1]:'К сегодня';$('d-today').disabled=!diff;
-  $('d-sum').textContent=list.length?`${list.filter(i=>isDone(i,sel)).length} из ${plural(list.length,'дела','дел','дел')}`:'Ничего не запланировано';
+  $('d-sum').textContent=list.length?`${list.filter(i=>isDone(i,sel)).length} из ${plural(list.length,'дела','дел','дел')}`:outOf(sel)?'В плане пусто':'Ничего не запланировано';
+  const has=!!outOf(sel);$('d-plan').textContent=has?'Изменить план':'Составить план';$('d-plan').className=has?'soft':'go';$('d-plan').hidden=sel<today;$('d-plan').disabled=!col;
   $('d-pct').textContent=p??'—';$('d-pc').hidden=p===null;$('d-arc').style.strokeDashoffset=100-(p||0);$('d-arc').style.opacity=p?1:0;
   rows();cards();week();year(sp);
   const k=JSON.stringify(sp.map(s=>[s.id,s.name,s.color]));
@@ -467,6 +476,18 @@ const drop=(i,what)=>()=>{save(i.id,r=>r.delete());toast(what,()=>put(i.id,body(
 const editGoal=g=>ask(g?'Цель':'Новая цель',[['title','Цель',g?.title,'maxlength="120" required'],['now','Сейчас',g?.now??0,N0],['target','Сколько нужно',g?.target??1,N0+' required'],['unit','Чего: книг, км, %',g?.unit]],v=>{if(v.title)g?patch(g.id,v):create({kind:'goal',...v})},g&&drop(g,'Цель удалена'));
 const editRun=r=>ask(r?'Серия':'Новая серия',[['title','Без чего или что держишь',r?.title,'maxlength="120" required'],['since','С какого дня',r?.since??today,`type="date" max="${today}" required`]],v=>{if(v.title&&v.since)r?patch(r.id,v):create({kind:'run',...v})},r&&drop(r,'Серия удалена'));
 $('r-book').onclick=()=>{const S=set();if(col)ask('Чтение',[['book','Книга',S.book],['bookPage','На какой странице',num(S.bookPage,0),N0],['bookTotal','Всего страниц',num(S.bookTotal,0),N0],['readGoal','Страниц в день',goalOf().read,N1]],setSet)};
+// план дня: привычки подставляем из прошлого плана, сегодняшние дела отмечены все
+const picked=()=>[...$('p-list').querySelectorAll('input')],lines=v=>v.split('\n').filter(x=>x.trim()).length;
+const planN=()=>$('p-n').textContent=plural(picked().filter(x=>x.checked).length+lines($('p-new').value),'дело','дела','дел');
+$('d-plan').onclick=()=>{
+  const last=docs.filter(x=>x.kind==='log'&&x.out&&x.date<sel).sort((a,b)=>a.date<b.date?1:-1)[0],out=outOf(sel)||last?.out||[],n=between(today,sel);
+  $('p-head').textContent='План на '+(['сегодня','завтра'][n]||long(sel));$('p-new').value='';
+  $('p-list').innerHTML=allDay(sel).map(i=>`<li><label><input type="checkbox" value="${esc(i.id)}"${(i.kind==='task'&&!outOf(sel))||!out.includes(i.id)?' checked':''}><span>${esc(i.title)}<small>${esc([i.kind==='habit'?'привычка':'дело',i.time].filter(Boolean).join(', '))}</small></span></label></li>`).join('');
+  planN();$('plan').showModal()};
+$('p-list').onchange=$('p-new').oninput=planN;$('p-no').onclick=()=>$('plan').close();
+$('p-form').onsubmit=e=>{e.preventDefault();if(!col)return;
+  upsert('log-'+sel,{kind:'log',date:sel,marks:{}},{out:picked().filter(x=>!x.checked).map(x=>x.value)});
+  if($('p-new').value.trim())addLines($('p-new').value,sel);$('plan').close()};
 $('w-g').onclick=()=>{if(col)ask('Напитки',[['drinkGoal','Стаканов в день',goalOf().drink,N1.replace('1000','12')]],setSet)};
 $('m-g').onclick=()=>{if(col)ask('Движение',[['moveGoal','Минут в день',goalOf().move,N1]],setSet)};
 $('word-ed').onclick=()=>{const S=set();if(col)ask('Слово года',[['word','Слово',S.word,'maxlength="40"'],['wordNote','Что оно значит для тебя',S.wordNote]],setSet)};
