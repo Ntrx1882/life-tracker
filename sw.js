@@ -1,5 +1,5 @@
 // есть сеть — сразу свежая страница; нет сети или она дольше 2,5 с — из памяти телефона
-const C='treker-80aa73741d',F=["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+const C='treker-7ed0d21842',F=["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('treker-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 const page=async()=>{

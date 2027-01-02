@@ -4,117 +4,160 @@
 <meta charset="utf-8">
 <title>Трекер жизни</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline'; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'">
-<meta name="claude:search" content="Личный трекер жизни: дела на день и неделю, привычки, напитки, сон, движение, самочувствие, чтение, серии, цели на год и колесо жизни. Также: трекер привычек, планировщик дня, habit tracker, life dashboard.">
+<meta name="claude:search" content="Личный дашборд жизни: цели с этапами, дела на день и неделю, привычки за месяц, финансы и расходы, вода и напитки, сон, вес, движение, самочувствие, чтение, серии и колесо жизни. Также: трекер привычек, habit tracker, life dashboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#080304">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#3a0e26">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Трекер">
 <script>
 // «На экран „Домой“» создаёт иконку с пустой памятью. Ключ отдаём ей через её начальный адрес в манифесте:
 // в адресной строке Safari и в ссылке «Поделиться» его нет. iOS берёт манифест, который был на странице
 // при загрузке, поэтому ссылка ставится здесь, а после смены ключа страница перезагружается (store.watch).
-{const MF={"name": "Трекер жизни", "short_name": "Трекер", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#080304", "theme_color": "#080304", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]},ios=!navigator.standalone&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0;
+{const MF={"name": "Трекер жизни", "short_name": "Трекер", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#3a0e26", "theme_color": "#3a0e26", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]},ios=!navigator.standalone&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0;
 const k=globalThis.paired=ios?localStorage.getItem('life-tracker-key')||'':null,at=location.origin+location.pathname,l=document.createElement('link');l.rel='manifest';
 l.href=k?'data:application/manifest+json,'+encodeURIComponent(JSON.stringify({...MF,start_url:at+'#k='+encodeURIComponent(k),scope:at,id:at,icons:MF.icons.map(i=>({...i,src:at+i.src}))})):'manifest.webmanifest';
 document.head.append(l)}
 </script><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <style>
-/* Claude сам меняет color-scheme страницы, поэтому цвета зависят только от класса .light, без light-dark() */
-:root{color-scheme:dark!important;--pop:#1c0f10;--bad:#ffb3a3;--ink:#fff;--dim:#c9b8b2;--line:#ffffff17;--act:#ff7a3d;--fill:#ea5a1f;--onact:#fff;--edge:#ffffff2b;--soft:#ffffff14;--base:#080304;--off:#3a2a28;--pan:linear-gradient(165deg,#241512,#170b0e 45%,#14080d);--hero:linear-gradient(135deg,#7a3413,#3a1a10 48%,#170b0e);--chip:#ea5a1f33;--field:#0e0608;--shade:transparent}
-:root.light{color-scheme:light!important;--pop:#fff;--bad:#a92f1e;--ink:#2c1c17;--dim:#705a52;--line:#2c1c171c;--act:#b8410c;--fill:#e2541a;--edge:#fff;--soft:#2c1c170f;--base:#f1e9e5;--off:#dfd1ca;--pan:#fff;--hero:linear-gradient(135deg,#ffc9a6,#ffe9dc 55%,#fff);--chip:#e2541a1f;--field:#fff;--shade:#2c1c170f}
+/* Claude сам меняет color-scheme страницы, поэтому цвета зависят только от класса .light. .dk — тёмный островок и в светлой теме */
+:root{color-scheme:dark!important}:root.light{color-scheme:light!important}
+:root{--l1:#a9e2f5;--l2:#f0b4dd;--l3:#c6b0f7}:root.light{--l1:#2f86ad;--l2:#b8447f;--l3:#7353c9}
+:root,.dk{--ink:#fff;--dim:#e3c4d3;--line:#ffffff1f;--edge:#ffffff2e;--act:#ffd3ec;--fill:#f8dcf0;--onact:#3b0f28;--soft:#ffffff17;--off:#ffffff26;--miss:#34102499;--card:linear-gradient(165deg,#8b3f66b8,#5e2044b8 60%,#4e1838b8);--top:#3a0e26;--page:linear-gradient(180deg,#34101f 0,#64204a 34%,#7c2850 60%,#3a0e26);--pill:#8f3059;--on:#5d1737;--pop:#4a1733;--field:#2f0d20;--bad:#ffb9b3;--good:#a9f0c2}
+:root.light{--ink:#35102a;--dim:#7c4f69;--line:#35102a1f;--edge:#fff;--act:#97285e;--fill:#8d2a5a;--onact:#fff;--soft:#8d2a5a14;--off:#8d2a5a26;--miss:#8d2a5a1f;--card:linear-gradient(165deg,#fffffff2,#fff6fbf2);--top:#f3dbe7;--page:linear-gradient(180deg,#f7e6ef,#efcfdf 60%,#f3dbe7);--pill:#f0cfdf;--on:#fff;--pop:#fff8fc;--field:#fff;--bad:#a92f2f;--good:#1b7a47}
+:root.light .dk{--ink:#fff;--dim:#e3c4d3;--line:#ffffff1f;--edge:#ffffff2e;--act:#ffd3ec;--fill:#f8dcf0;--onact:#3b0f28;--soft:#ffffff17;--off:#ffffff26;--pill:#8f3059;--on:#5d1737}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;color:var(--ink);background:var(--base);font:16px/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
-button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+body{margin:0;min-height:100vh;color:var(--ink);background:var(--top);font:16px/1.35 system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--page)}
+.dk{color:var(--ink)}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid var(--act);outline-offset:2px}
-h1,h2,p,ul{margin:0;padding:0;list-style:none}h1{font-size:26px}h2{font-size:18px}
+h1,h2,h3,p,ul{margin:0;padding:0;list-style:none}
+/* широкое начертание системного шрифта Apple */
+h1,h2,h3,.w{font-family:system-ui,-apple-system,sans-serif;font-stretch:expanded;font-weight:700}h1{font-size:26px}h2{font-size:17px}h3{font-size:17px}
 small,.dim{font-size:14px;color:var(--dim)}[hidden]{display:none!important}svg{display:block}
 .ic{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#app{max-width:1440px;margin:auto;padding:16px;display:grid;gap:14px}
-.pan{background:var(--pan);border:1px solid var(--line);border-top-color:var(--edge);border-radius:22px;box-shadow:0 2px 10px var(--shade)}
-.bar{display:flex;align-items:center;gap:8px 24px;padding:12px 16px 12px 22px}
-.bar .tabs{margin-right:auto}.tools{display:flex;align-items:center;gap:8px}
-.tabs{display:flex;gap:4px}.tabs button{min-height:44px;padding:0 20px;border-radius:22px}
-.tabs button:hover{background:var(--soft)}.tabs [aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
-.rnd{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:22px;line-height:1}
-.rnd.on,.go{background:var(--fill);color:var(--onact)}.go{min-height:44px;padding:0 20px;border-radius:22px;font-weight:700}
-.go:hover,.rnd:hover{filter:brightness(1.1)}
-.soft{min-height:44px;padding:0 16px;border-radius:22px;background:var(--soft)}
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
-.card{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
-.card header{display:flex;align-items:center;gap:10px;min-height:28px}.card header .ic{box-sizing:content-box;padding:6px;border-radius:10px;background:var(--chip);color:var(--act)}.card header small{margin-left:auto;text-align:right}
-.big{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.02em}.big i{font:400 16px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0;color:var(--dim);margin-left:5px}
-.end{margin-top:auto}.row{display:flex;gap:8px;align-items:center}
-/* сегодня */
-#hero{background:var(--hero);grid-column:span 5;flex-direction:row;align-items:center;justify-content:space-between;padding:24px}
-#hero .date b{display:block;font-size:72px;line-height:.95;letter-spacing:-.03em}#hero .date span{color:var(--act);font-weight:700;display:block;font-size:24px;margin-top:4px}#hero .date p{margin-top:8px;color:var(--dim)}
-#dump{grid-column:span 7}#todo{grid-column:span 5;grid-row:span 2}
-#water{grid-column:span 3}#sleep{grid-column:span 2}#move{grid-column:span 2}#habits{grid-column:span 7}
-#mood,#read,#runs{grid-column:span 4}
-.ring{position:relative;flex:none;display:grid;place-items:center;text-align:center}.ring svg{width:100%;transform:rotate(-90deg);fill:none;stroke-width:9}.ring>div{position:absolute}
-.ring circle+circle{stroke:var(--fill);stroke-linecap:round;transition:stroke-dashoffset .5s}.ring circle{stroke:var(--off)}
-#q-t{flex:1;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--field)}
-textarea{width:100%;flex:1;min-height:92px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--field);resize:none;font-size:16px}
-#found{display:flex;flex-wrap:wrap;gap:6px}#found li{padding:6px 12px;border-radius:14px;background:var(--soft);font-size:15px}#found b{color:var(--act);font-weight:500}
-#todo li,#habits li{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--line)}#todo li:first-child,#habits li:first-child{border:0}
-#todo time{width:46px;color:var(--dim);font-size:15px}.t{flex:1;font-size:17px;font-weight:500;overflow-wrap:anywhere}.out .t,.out time{color:var(--dim)}.out .t{font-weight:400}.done .t{color:var(--dim);text-decoration:line-through;font-weight:400}
-.chk{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -9px;cursor:pointer}
-.chk input,#p-list input{appearance:none;width:26px;height:26px;margin:0;border:1.5px solid var(--dim);border-radius:50%;cursor:pointer}
-.chk input:checked,#p-list input:checked{border-color:transparent;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.5 3.5L17 9'/%3E%3C/svg%3E")}
-.sq{display:flex;gap:4px}.sq i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--dim);font:500 13px/1 "Helvetica Neue",Helvetica,Arial,sans-serif}.sq .y{background:var(--fill);color:var(--onact)}.sq .now{box-shadow:0 0 0 1.5px var(--act)}
-#cups{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;align-items:end}#cups svg{width:100%;max-width:40px;margin:auto;overflow:visible}#cups .pour{animation:pour .45s cubic-bezier(.2,.7,.3,1)}@keyframes pour{from{transform:translateY(34px)}}
-#drinks{display:flex;flex-wrap:wrap;gap:6px}#drinks button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border-radius:22px;background:var(--soft);font-size:15px}#drinks button:hover{filter:brightness(1.2)}#drinks i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff40,0 0 0 1px #00000026}
-.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;flex:1;min-height:110px}.bars li{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;text-align:center;font-size:13px;color:var(--dim)}.bars i{display:block;border-radius:6px 6px 3px 3px;background:var(--off)}.bars .now i{background:var(--fill)}.bars .now{color:var(--ink)}
-.five{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.five button{height:44px;border-radius:12px;background:var(--soft)}.five [aria-pressed=true]{background:var(--fill);color:var(--onact);font-weight:700}
-.ln{display:block;height:8px;border-radius:4px;background:var(--off);overflow:hidden}.ln i{display:block;height:100%;border-radius:4px;background:var(--fill);transition:width .5s}
-#runs li{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}#runs li:first-child{border:0;padding-top:0}#runs b{margin-left:auto;font-size:22px}
+#app{position:relative;max-width:1480px;margin:auto;padding:16px 20px 40px}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px 20px;min-height:52px;margin-bottom:16px}
+.tools{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.tabs,.seg2{display:flex;padding:4px;border-radius:24px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.tabs button,.seg2 button{min-height:40px;padding:0 20px;border-radius:20px;font-size:15px;font-weight:500;white-space:nowrap}
+.tabs button:hover{background:var(--soft)}.tabs [aria-pressed=true],.seg2 [aria-pressed=true]{background:var(--on);box-shadow:0 1px 6px #00000026}
+.bar.dk .tabs{background:#5a3044b8;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.rnd{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:20px;line-height:1}
+.go,.soft{min-height:44px;padding:0 20px;border-radius:22px;white-space:nowrap}.go{background:var(--fill);color:var(--onact);font-weight:600}.soft{padding:0 16px;background:var(--soft)}
+.go:hover{filter:brightness(1.06)}.rnd:hover,.soft:hover{background:var(--off)}
+.link{white-space:nowrap;color:var(--act);min-height:44px;margin-block:-10px;padding:0 8px;border-radius:10px}.link:hover{background:var(--soft)}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;align-items:center}.end{margin-top:auto}.mla{margin-left:auto}
+.card{padding:18px 20px;display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-top-color:var(--edge);border-radius:22px}
+.card header{display:flex;align-items:center;gap:10px;min-height:28px}.card header>small,.card header>.link{margin-left:auto}.card header>.link{margin-right:-8px}.card header small+.link{margin-left:0}
+.dots{height:54px;fill:currentColor}.dots.s{height:13px}.num{display:flex;align-items:flex-end;gap:10px}
+.ln{display:block;height:6px;border-radius:3px;background:var(--off);overflow:hidden}.ln i{display:block;height:100%;border-radius:3px;background:var(--fill);transition:width .4s}
+.seg{display:flex;gap:4px}.seg i{flex:1;height:6px;border-radius:3px;background:var(--off)}.seg .y{background:var(--ink)}.light #w-seg i[style]{box-shadow:0 0 0 1px #35102a2e}
+.none{color:var(--dim)}
+
+/* первый экран: свет и главная цель */
+#sky{position:absolute;z-index:-1;top:0;left:50%;width:100vw;height:calc(var(--hero,700px) + 110px);transform:translateX(-50%);overflow:hidden;background:linear-gradient(180deg,#6b4450 0,#5a3044 200px,#2d0b1e 370px,#34101fe0 72%,#34101f00)}
+#sky canvas{width:100%;height:430px;display:block;-webkit-mask-image:linear-gradient(#000 62%,transparent 92%);mask-image:linear-gradient(#000 62%,transparent 92%)}
+.light #sky{height:calc(var(--hero,700px) + 84px);border-radius:0 0 28px 28px;background:linear-gradient(180deg,#6b4450 0,#5a3044 200px,#2d0b1e 370px,#5a1c3d)}
+#hero{display:flex;flex-direction:column;min-height:min(680px,calc(100vh - 84px));padding-top:236px}
+#hero .mid{text-align:center;display:grid;justify-items:center;gap:8px}#hero .mid .tag{display:flex;align-items:center;gap:6px;font-size:15px}
+#g-t{font-size:clamp(34px,5.4vw,76px);line-height:1.04;overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 2px 30px #2d0b1e}
+#g-step{display:grid;justify-items:center;gap:4px;margin-top:22px}#g-step h3{font-size:22px}#g-step .row{margin-top:10px}
+#hero .low{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-top:auto;padding-top:24px}
+#g-pct{font-size:clamp(56px,6vw,84px);font-weight:300;line-height:1}.low .r{width:min(300px,45%);display:grid;gap:12px;font-size:15px}.low .r span{display:block;margin-bottom:6px}
+.strip{display:flex;gap:10px;overflow-x:auto;margin:14px -20px 0;padding:4px 20px 12px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.gp{flex:0 0 auto;display:flex;align-items:center;gap:12px;min-height:72px;max-width:300px;padding:8px 20px 8px 10px;border-radius:36px;background:var(--soft);text-align:left;font-weight:600}.gp small{display:block;font-weight:400}
+.gp[aria-pressed=true]{background:#fff;color:#35102a}.gp[aria-pressed=true] small{color:#7c4f69}.gp[aria-pressed=true] .ring circle{stroke:#35102a26}.gp[aria-pressed=true] .ring circle+circle{stroke:#35102a}
+.ring{position:relative;flex:none;display:grid;place-items:center;text-align:center}.ring svg{width:100%;transform:rotate(-90deg);fill:none;stroke-width:9}.ring>div{position:absolute}.ring circle{stroke:var(--off)}.ring circle+circle{stroke:var(--ink);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.gp .ring{width:54px;font-size:13px}
+
+/* день */
+.dayhead{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:22px 0 14px}.dayhead h2{font-size:24px;margin-right:auto}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}.cols>div{display:grid;gap:14px}
+.light main .pillday{background:var(--fill);color:#fff}.pillday{display:grid;place-items:center;min-width:52px;height:38px;padding:0 10px;border-radius:19px;background:#fff;color:#35102a;font-size:22px}
+.li{display:flex;align-items:center;gap:12px;min-height:50px;border-top:1px solid var(--line)}ul>.li:first-child,.part+.li{border:0}.part{padding-top:10px;font-size:14px;color:var(--dim)}
+.li time{flex:none;width:50px}.t{flex:1;text-align:left;font-size:16px;font-weight:500;overflow-wrap:anywhere;align-self:stretch}.t:hover{color:var(--act)}.t small{display:inline-block;width:100%;font-weight:400}
+.out .t{color:var(--dim);font-weight:400}.done .t{color:var(--dim);text-decoration:line-through;font-weight:400}
+.chk{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -10px;cursor:pointer}
+.chk input,#p-list input{flex:none;appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border:1.5px solid var(--dim);border-radius:50%;cursor:pointer}
+.chk input:checked,#p-list input:checked{border-color:transparent;background:#a9e2f5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2335102a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.5 3.5L17 9'/%3E%3C/svg%3E")}
+.chk input:disabled{opacity:.4;cursor:default}
+textarea,.fld{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:16px;background:var(--soft);resize:none;font-size:16px}textarea::placeholder,input::placeholder{color:var(--dim);opacity:.85}
+.add{display:flex;gap:8px;align-items:center}.add .fld{flex:1;height:44px}
+/* вода */
+.wbox{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:18px;align-items:center}.wbox>div{display:grid;gap:10px}.glass{width:100%;overflow:visible}.glass rect{transition:y .5s,height .5s}
+#drinks{display:flex;flex-wrap:wrap;gap:6px}#drinks button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 9px;border-radius:22px;background:var(--soft);font-size:15px}#drinks button:hover{background:var(--off)}#drinks i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px #00000022}
+.aim{min-height:44px;margin:-10px 0;color:inherit;text-align:left;text-decoration:underline dotted;text-underline-offset:4px}
+/* сон */
+#gauge{width:100%;max-width:420px;margin:0 auto -6px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;overflow:visible}#gauge text{fill:var(--dim);font-size:11px;text-anchor:middle}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.five button{height:44px;border-radius:14px;background:var(--soft)}.five button:hover{background:var(--off)}.five [aria-pressed=true]{background:var(--fill);color:var(--onact);font-weight:700}
+.hist{display:flex;align-items:flex-end;gap:3px;height:34px}.hist i{flex:1;border-radius:2px;background:var(--off)}.hist .y{background:var(--ink)}
+/* свайп */
+.swipe{position:relative;height:56px;border-radius:28px;background:var(--soft);display:grid;place-items:center;overflow:hidden;touch-action:pan-y}.swipe button{position:absolute;left:5px;top:5px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--onact);touch-action:none;cursor:grab}
+.swipe .back{background:var(--off);color:inherit;cursor:pointer}
+.chart{width:100%;height:110px;overflow:visible}.seg2{padding:3px;border-radius:20px}.seg2 button{min-height:36px;padding:0 11px;font-size:14px}
+#m-g{margin-left:auto}#wheel{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}#wheel header{grid-column:1/-1}#radar{width:100%;max-width:440px;margin:auto;overflow:visible}#radar text{fill:var(--ink);font-size:13px}
+#rate{display:grid;gap:4px}#rate label{display:grid;grid-template-columns:110px minmax(0,1fr) 24px;gap:12px;align-items:center;min-height:44px}#rate b{text-align:right}input[type=range]{width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--fill) var(--v),var(--off) var(--v))}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--fill);box-shadow:0 1px 4px #0006}
+
+/* привычки за месяц */
+.head{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px 32px}.head .n{font-size:46px;line-height:1}.nav{display:flex;align-items:center;border-radius:24px;background:var(--pill)}.nav b{min-width:140px;text-align:center;font-weight:600;font-size:15px}.nav .rnd{background:none}
+.scr{overflow-x:auto;margin:0 -20px;padding:0 20px 6px;scrollbar-width:thin;scrollbar-color:var(--off) transparent}
+#mg{display:grid;grid-template-columns:210px repeat(var(--n),minmax(28px,1fr));gap:5px;align-items:center;min-width:1120px}
+#mg .nm{position:sticky;left:-20px;z-index:1;align-self:stretch;display:flex;align-items:center;gap:8px;padding:0 10px 0 20px;margin-left:-20px;text-align:left;font-size:15px;overflow-wrap:anywhere;line-height:1.2}#mg button.nm{min-height:34px}
+.bars2{height:64px;display:flex;align-items:flex-end;justify-content:center}.bars2 i{width:55%;max-width:16px;min-height:4px;border-radius:8px;background:var(--c)}
+.wkp{position:relative;height:24px;border-radius:12px;background:var(--off);overflow:hidden;text-align:center;font-size:13px;line-height:24px}.wkp i{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:12px}.wkp b{position:relative}.wkp .in{color:#35102a}
+.dh{text-align:center;font-size:13px;line-height:1.25;padding-bottom:5px;border-bottom:2px solid var(--c)}.dh small{display:block;font-size:12px}.dh.now{font-weight:700}
+.cell{display:grid;place-items:center;width:100%;aspect-ratio:1;max-height:38px;border-radius:9px;background:var(--off);font-size:14px;line-height:1}.cell.y{background:var(--c);color:#35102a}.cell.m{background:var(--miss)}.cell.no{background:repeating-linear-gradient(135deg,var(--off) 0 2px,transparent 2px 6px);opacity:.6}.cell.f{opacity:.55}.cell .ic{width:62%;height:62%;stroke-width:2.4}.cell.now{box-shadow:0 0 0 2px var(--ink)}button.cell:hover{filter:brightness(1.12)}
+.c0{--c:#a9e2f5}.c1{--c:#f0b4dd}.c2{--c:#c6b0f7}.c3{--c:#f2d49b}.c4{--c:#a4ecdc}
+#mg .gr{grid-column:2/-1;height:58px;width:100%;overflow:visible}
+.leg{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:flex-end;font-size:14px;color:var(--dim)}.leg span{display:flex;align-items:center;gap:7px}.leg .cell{width:18px;border-radius:5px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}.four .n{font-size:30px;line-height:1.1}
+
+/* финансы */
+.fin{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}.fin>div{display:grid;gap:14px}
+.n{overflow-wrap:anywhere}.fin .n{font-size:30px;line-height:1.1}
+.accs{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:2px 20px;scrollbar-width:none;scroll-snap-type:x proximity}
+.acc{position:relative;flex:0 0 min(270px,82%);scroll-snap-align:center;aspect-ratio:1.62;padding:16px;border-radius:16px;overflow:hidden;background:#131419;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;box-shadow:0 8px 24px #00000040}
+.acc svg{position:absolute;inset:0;width:100%;height:100%}.acc span,.acc b{position:relative}.acc b{font-size:21px}.acc.new{align-items:center;justify-content:center;background:var(--soft);color:inherit;box-shadow:none;flex-basis:150px;aspect-ratio:auto}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.three button{padding:0 8px}
+.op{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;text-align:left;border-top:1px solid var(--line)}li:first-child>.op{border:0}.op>i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--c)}.op span{flex:1;font-weight:500;overflow-wrap:anywhere}.light .op>i{color:#35102a;background:var(--c)}.op small{display:block;font-weight:400}.op b{font-weight:600;white-space:nowrap}.op .in{color:var(--good)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.cal>small{padding-left:8px}.cd{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;height:92px;padding:6px;border-radius:13px;background:var(--soft);text-align:left;font-size:14px}.cd b{margin-bottom:auto;padding-left:3px;font-weight:600;display:flex;justify-content:space-between}.cd i{display:block;border-radius:5px;background:var(--c)}.cd.now{box-shadow:inset 0 0 0 1.5px var(--ink)}.cd[aria-pressed=true]{background:var(--off)}
+.cd i{height:calc(var(--v)*var(--ch,54px));min-height:4px}.dots.s2{height:26px}#f-pigs{display:grid;gap:16px}#f-pigs li{display:grid;gap:8px}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 22px;font-size:14px}.cats li{display:flex;align-items:center;gap:8px}.cats i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}.cats b{margin-left:auto;white-space:nowrap}.split{display:flex;gap:4px}.split i{height:6px;border-radius:3px;background:var(--c);min-width:4px}
+
 /* неделя */
-#wk{padding:18px 20px}.wk{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));column-gap:6px;margin-top:12px}
-.wk>button{padding:8px 0;border-radius:12px 12px 0 0;text-align:center}.wk>button small{display:block}.wk>button b{display:block;font-size:20px}.wk>.now{background:var(--soft)}
-.col{position:relative;height:calc(var(--hh)*46px);border-radius:0 0 12px 12px;background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 46px)}.col.now{background-color:var(--soft)}
-.hrs{position:relative}.hrs small{position:absolute;top:calc(var(--h)*46px - 9px);font-size:13px}
-.ev{position:absolute;top:calc(var(--s)*46px + 2px);left:calc(100%*var(--k)/var(--n) + 3px);width:calc(100%/var(--n) - 6px);height:calc(var(--l)*46px - 4px);padding:5px 8px;border-radius:9px;background:var(--off);font-size:14px;line-height:1.2;overflow:hidden;overflow-wrap:anywhere;box-shadow:0 0 0 2px var(--base)}.ev small{display:block;font-size:13px}.now .ev{background:var(--fill);color:var(--onact)}.now .ev small{color:inherit}
-/* год */
-#word{grid-column:span 5;justify-content:space-between;min-height:220px}#word b{font-size:64px;line-height:1;letter-spacing:-.03em}
-#goals{grid-column:span 7}#goals li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line);font-size:17px;font-weight:500}#goals li:first-child{border:0;padding-top:0}#goals .ln{grid-column:1/-1}#goals small{align-self:center;font-weight:400}
-#wheel{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}#wheel header{grid-column:1/-1}#radar{width:100%;max-width:440px;margin:auto;overflow:visible}#radar text{fill:var(--ink);font-size:13px}
-#rate{display:grid;gap:4px}#rate label{display:grid;grid-template-columns:110px minmax(0,1fr) 24px;gap:12px;align-items:center;min-height:44px}#rate b{text-align:right}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--fill);background:none}
-dialog{width:min(460px,calc(100vw - 24px));border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--pop);color:var(--ink)}
-#p-list li{border-top:1px solid var(--line)}#p-list li:first-child{border:0}#p-list label{display:flex;align-items:center;gap:12px;min-height:52px;font-size:17px;cursor:pointer}#p-list span{flex:1;overflow-wrap:anywhere}#p-list small{display:block}#p-list input{flex:none}
-dialog::backdrop{background:#000000a6}
-dialog form,dialog>div{display:grid;gap:14px}
+#wg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}#wg .card{scroll-margin-top:12px;min-height:300px;gap:10px}#wg .li{align-items:flex-start;padding:10px 0;gap:10px;min-height:0}#wg .chk{width:44px;height:44px;margin:-10px -10px -10px -12px}#wg .chk input{border-radius:8px;width:21px;height:21px}#wg .li small{white-space:nowrap}#wg .card.now{border-color:var(--ink)}#wg .t{font-size:15px}
+#wg .pillday,.light #wg .pillday{background:var(--soft);color:inherit}#wg .now .pillday{background:#fff;color:#35102a}.light #wg .now .pillday{background:var(--fill);color:#fff}
+
+#toast{position:fixed;z-index:9;inset:auto 16px max(16px,env(safe-area-inset-bottom)) 16px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);min-height:56px;display:flex;align-items:center;gap:8px;padding:6px 20px;border-radius:20px;background:#fff;color:#35102a;box-shadow:0 8px 30px #00000059}
+#toast button{min-height:44px;padding-inline:10px;font-weight:700;text-decoration:underline}
+#note{padding:0 8px 10px;color:var(--dim)}
+dialog{width:min(460px,calc(100vw - 24px));border:1px solid var(--line);border-radius:24px;padding:22px;background:var(--pop);color:var(--ink)}
+dialog::backdrop{background:#1a0510b3}
+dialog form,dialog>div,#a-fields{display:grid;gap:14px}
 dialog label{display:grid;gap:5px;font-size:15px}
-dialog input:not([type=checkbox],[type=radio]),select{width:100%;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);font-size:16px}
+dialog input:not([type=checkbox],[type=radio]),select{width:100%;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:13px;background:var(--field);font-size:16px}dialog textarea{background:var(--field)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}input[type=time]{-webkit-appearance:none;appearance:none;text-align:left}
 fieldset{border:0;margin:0;padding:0}legend{margin-bottom:5px;padding:0;font-size:15px}
 .pick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
-.pick label{position:relative;place-items:center;align-content:center;height:44px;border-radius:12px;background:var(--soft);cursor:pointer}
+.pick label{position:relative;place-items:center;align-content:center;height:44px;border-radius:13px;background:var(--soft);cursor:pointer}
 .pick input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
-.pick label:has(:checked){background:var(--fill);color:var(--onact);font-weight:700}
-.pick label:has(:focus-visible){outline:3px solid var(--act);outline-offset:2px}
+.pick label:has(:checked){background:var(--fill);color:var(--onact);font-weight:700}.pick label:has(:focus-visible){outline:3px solid var(--act);outline-offset:2px}
 dialog .row{flex-wrap:wrap}dialog .row>:first-child{margin-right:auto}
-.soft{min-height:44px;padding:0 18px;border-radius:22px;background:var(--soft)}
-.del{min-height:44px;padding-right:12px;color:var(--bad)}
-#s-list{display:grid;gap:8px}#s-list li{display:flex;align-items:center;gap:8px}
-#s-list .bub{flex:none;padding:0;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--c);color:#1a0d0f}#s-list .del{flex:none;padding:0 0 0 6px}
-.new{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-#toast{position:fixed;inset:auto 16px max(16px,env(safe-area-inset-bottom)) 16px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);min-height:56px;display:flex;align-items:center;gap:8px;padding:6px 20px;border-radius:18px;background:var(--ink);color:var(--base)}
-#toast button{min-height:44px;padding-inline:10px;font-weight:700;text-decoration:underline}
-.link{color:var(--act);min-height:44px;margin-block:-8px;padding:0 8px;border-radius:10px}.link:hover{background:var(--soft)}.card header .link{margin-left:auto;margin-right:-8px}
-.card header small+.link{margin-left:0}
-button.t{align-self:stretch;text-align:left}button.t:hover{color:var(--act)}.t small{display:block;font-weight:400}
-.chk input:disabled{opacity:.35;cursor:default}button:disabled{opacity:.45;cursor:default}
-.none{color:var(--dim)}.sq .no{opacity:.35}
-#note{padding:0 8px;color:var(--dim)}
-#hero .row{margin-top:14px}#d-plan{margin-top:12px}#hero .row .rnd{font-size:18px}#hero .row .soft{padding:0 12px}#d-today:disabled{opacity:1}.aim{min-height:44px;margin:-14px 0;padding:0 4px;color:var(--dim);font-size:16px;text-decoration:underline dotted;text-underline-offset:4px}.aim:hover{color:var(--act)}.ring .aim{font-size:14px;margin:-10px 0 -14px}
-.pm{display:flex;gap:8px}.pm .soft{flex:1;padding:0 8px}
-.day0{display:flex;flex-direction:column;gap:3px;padding:3px;min-height:30px}.day0.now{background:var(--soft)}.day0 button{padding:5px 8px;border-radius:9px;background:var(--off);font-size:14px;line-height:1.2;text-align:left;overflow-wrap:anywhere}
-button.ev{display:flex;flex-direction:column;align-items:flex-start;text-align:left}.ev.ok,.day0 .ok{opacity:.6;text-decoration:line-through}.wk [aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--act)}
-.goal{display:contents}#gl button.t{font-size:17px}.rs{display:grid;place-items:center;width:44px;height:44px;margin:-9px -12px -9px 0;color:var(--dim);border-radius:50%}.rs:hover{background:var(--soft);color:var(--ink)}
-@media(max-width:1180px){#hero,#dump,#todo,#habits,#word,#goals{grid-column:1/-1}#todo{grid-row:auto}#water,#sleep,#move{grid-column:span 4}}
-@media(max-width:700px){#app{padding:12px;gap:12px}.grid{gap:12px}.bar{flex-wrap:wrap;padding:14px 16px;column-gap:8px}.bar h1{flex:1}.tools{gap:6px}.tools .go{padding:0 14px}.bar h1{font-size:22px}.tabs{order:3;width:100%}.tabs button{flex:1;padding:0}.card{padding:16px}
-#sleep,#move{grid-column:span 6}#sleep header{flex-wrap:wrap;gap:4px 10px}#sleep header small{margin:0}#sleep .bars{gap:3px;min-height:90px}#water,#mood,#read,#runs{grid-column:1/-1}#dump header{flex-wrap:wrap}#dump header small{width:100%;margin:0;text-align:left}#hero{padding:20px 16px}#hero .date b{font-size:60px}#hero .ring{width:128px!important}
-#habits li{flex-wrap:wrap;gap:0 12px;padding:6px 0 12px}#habits .sq{width:100%;padding-left:38px}.sq i{flex:1;max-width:36px}
-#wk{padding:16px}#wk .row{flex-wrap:wrap}#wk-h{width:100%}#wk-open{margin-right:auto;padding-left:0}.wk{grid-template-columns:40px repeat(7,minmax(0,1fr));column-gap:2px}.wk>button{cursor:pointer;border-radius:12px;font-size:14px}.hrs,.col{margin-top:12px}.col,.day0{display:none;grid-column:2/-1;border-radius:12px}.col.sel{display:block}.day0.sel{display:flex;min-height:0;margin-top:8px}.wk>button .p{display:none}
-#wheel{grid-template-columns:minmax(0,1fr)}#radar{max-width:300px}#word b{font-size:52px}}
+.del{min-height:44px;color:var(--bad)}
+#p-list label{display:flex;align-items:center;gap:12px;min-height:52px;font-size:17px;cursor:pointer}#p-list li{border-top:1px solid var(--line)}#p-list li:first-child{border:0}#p-list span{flex:1;overflow-wrap:anywhere}#p-list small{display:block}
+#s-list{display:grid;gap:8px}#s-list li{display:flex;align-items:center;gap:8px}#s-list .bub{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--c);color:#1a0d0f}#s-list .del{flex:none;padding:0 0 0 6px}.new{display:flex!important;gap:8px}.new input{flex:1}
+
+@media(max-width:1200px){#mg .nm{background:var(--pop);box-shadow:0 0 0 3px var(--pop)}}
+@media(max-width:1100px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.cols>div:last-child{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#wg,.four{grid-template-columns:repeat(2,minmax(0,1fr))}.fin{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){#app{padding:10px 12px 32px}.bar{grid-template-columns:1fr auto;margin-bottom:12px;min-height:44px}.bar h1{font-size:22px}.tabs{grid-column:1/-1;order:3}.tabs button{flex:1;padding:0;font-size:14px}.tools{gap:6px}.tools .go{padding:0 14px}
+#sky canvas{height:330px}#hero{min-height:0;padding-top:130px}#g-step{margin-top:14px}#hero .low{gap:16px}.strip{margin:10px -12px 0;padding:4px 12px 10px}
+.dayhead{margin:16px 0 12px}.dayhead h2{width:100%;font-size:21px}.cols,#wg{grid-template-columns:minmax(0,1fr);gap:12px}.cols>div,.cols>div:last-child{display:contents}.card{padding:16px}#wg .card{min-height:0}
+#todo{order:1}#water{order:2}#sleep{order:3}#habits{order:4}#read{order:5}#aim{order:6}#move{order:7}#mood{order:8}#weight{order:9}#inbox{order:10}#word{order:11}
+#wheel{grid-template-columns:minmax(0,1fr)}#radar{max-width:300px}.four{gap:10px}.four .n{font-size:23px}
+.scr{margin:0 -16px;padding:0 16px 6px}#mg{grid-template-columns:128px repeat(var(--n),30px);min-width:0;width:max-content}#mg .nm{left:-16px;margin-left:-16px;padding-left:16px;font-size:14px;background:var(--pop)}
+.cal{gap:4px}.cal{--ch:34px}.cd{height:70px;padding:4px;border-radius:10px;font-size:13px}.cats{grid-template-columns:1fr 1fr}.accs{margin:0 -16px;padding:2px 16px}.head .n{font-size:38px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .copy{display:flex;gap:8px;flex-wrap:wrap}.copy label{position:relative;display:grid;place-items:center;font-size:16px;cursor:pointer}.copy label:has(:focus-visible){outline:3px solid var(--act);outline-offset:2px}
@@ -224,37 +267,67 @@ const store=(()=>{
 })();
 </script>
 <div id="app">
-  <div class="pan bar"><h1>Трекер</h1>
-    <div class="tabs" id="tabs" role="group" aria-label="Раздел"><button data-t="day">День</button><button data-t="week">Неделя</button><button data-t="year" id="t-year"></button></div>
+  <div id="sky"><canvas id="sky-c" aria-hidden="true"></canvas></div>
+  <div class="bar" id="bar"><h1 id="h1">Дашборд</h1>
+    <div class="tabs" id="tabs" role="group" aria-label="Раздел"><button data-t="home">Дашборд</button><button data-t="habits">Привычки</button><button data-t="money">Финансы</button><button data-t="week">Неделя</button></div>
     <div class="tools"><button class="rnd" id="cfg2" aria-label="Настройки" disabled></button><button class="rnd" id="mode" aria-label="Сменить тему"></button><button class="go" id="add" disabled>+ Добавить</button></div></div>
   <p id="note" role="status">Загружаю отметки…</p>
-  <main class="grid" id="p-day">
-    <section class="pan card" id="hero" aria-label="День"><div class="date"><b id="d-num"></b><span id="d-mon"></span><p id="d-sum"></p><div class="row"><button class="rnd" data-go="-1" aria-label="Предыдущий день">←</button><button class="soft" id="d-today"></button><button class="rnd" data-go="1" aria-label="Следующий день">→</button></div><button id="d-plan" disabled></button></div><div class="ring" style="width:150px"><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="49"/><circle id="d-arc" cx="55" cy="55" r="49" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div><div class="big" style="font-size:38px"><span id="d-pct"></span><i id="d-pc">%</i></div><small>день</small></div></div></section>
-    <section class="pan card" id="dump" aria-label="Разгрузить голову"><header data-i="M12 4v9M8.500 9.500L12 13l3.500-3.500M4 15v4h16v-4"><h2>Разгрузить голову</h2><small>Каждое дело с новой строки</small></header><textarea id="dump-t" aria-label="Дела, каждое с новой строки" placeholder="Забрать посылку завтра в 12:00&#10;Записаться к врачу в понедельник&#10;Купить лампочки"></textarea><ul id="found" role="status"></ul><div class="row end"><button class="go" id="dump-go">Разложить по дням</button></div></section>
-    <section class="pan card" id="todo" aria-label="Дела на день"><header data-i="M4 6l1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M12 6h8M12 12h8M12 18h8"><h2>Дела на день</h2><small id="todo-n"></small></header><ul id="l-task"></ul><form class="row end" id="quick"><input id="q-t" maxlength="200" placeholder="Например, созвон в 19:00" aria-label="Новое дело"><button class="rnd on" aria-label="Добавить дело">+</button></form></section>
-    <section class="pan card" id="water" aria-label="Напитки"><header data-i="M6 4h12l-1.500 16h-9zM6.700 11h10.600"><h2>Напитки</h2><small id="w-s"></small></header><div class="row" style="justify-content:space-between"><div class="big"><span id="w-n"></span></div><button class="aim" id="w-g" title="Изменить цель" style="margin-right:auto"></button><button class="rnd" id="w-" data-log aria-label="Убрать последний напиток">−</button></div><div id="cups" aria-hidden="true"></div><div id="drinks" class="end" role="group" aria-label="Добавить напиток"></div></section>
-    <section class="pan card" id="sleep" aria-label="Сон"><header data-i="M19 14.500A8 8 0 1 1 9.500 5a6.500 6.500 0 0 0 9.500 9.500z"><h2>Сон</h2><small id="s-avg"></small></header><div class="big"><span id="s-n"></span><i>ч</i></div><ul class="bars" id="sl" aria-hidden="true"></ul><div class="pm end"><button class="soft" id="s-" data-log aria-label="Сон: меньше на полчаса">−</button><button class="soft" id="s+" data-log aria-label="Сон: больше на полчаса">+</button></div></section>
-    <section class="pan card" id="move" aria-label="Движение"><header data-i="M13 3L5 14h6l-1 7 8-11h-6z"><h2>Движение</h2></header><div class="ring" style="width:118px;margin:auto"><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="49"/><circle id="m-arc" cx="55" cy="55" r="49" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div><div class="big" style="font-size:32px" id="m-n"></div><button class="aim" id="m-g" title="Изменить цель"></button></div></div><div class="pm end"><button class="soft" id="m-" data-log aria-label="Убрать 10 минут">−</button><button class="soft" id="m+" data-log style="flex:3;white-space:nowrap">+ 10 мин</button></div></section>
-    <section class="pan card" id="habits" aria-label="Привычки"><header data-i="M5 12.500l4.500 4.500L19 7.500"><h2>Привычки</h2><small>7 дней</small><button class="link" data-new="habit" disabled>+ Привычка</button></header><ul id="l-habit"></ul></section>
-    <section class="pan card" id="mood" aria-label="Самочувствие"><header data-i="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.500 14.500c1.800 2 5.200 2 7 0M9 9.500v.5M15 9.500v.5"><h2>Самочувствие</h2></header><div><p class="dim" style="margin-bottom:6px">Настроение</p><div class="five" id="v-mood" data-k="mood" role="group" aria-label="Настроение"></div></div><div><p class="dim" style="margin-bottom:6px">Энергия</p><div class="five" id="v-energy" data-k="energy" role="group" aria-label="Энергия"></div></div></section>
-    <section class="pan card" id="read" aria-label="Чтение"><header data-i="M12 6c-2-1.500-5-1.500-8-1v13c3-.5 6-.5 8 1 2-1.500 5-1.500 8-1V5c-3-.5-6-.5-8 1zM12 6v13"><h2>Чтение</h2><button class="link" id="r-book"></button></header><div><p style="font-size:17px;font-weight:500" id="r-t"></p><p class="dim" id="r-p"></p></div><div class="row end"><div class="big" style="font-size:36px;margin-right:auto;white-space:nowrap"><span id="r-n"></span><i id="r-g"></i></div><button class="rnd" id="r-" data-log aria-label="Убрать 5 страниц">−</button><button class="soft" id="r+" data-log>+ 5 стр.</button></div><span class="ln"><i id="r-l"></i></span></section>
-    <section class="pan card" id="runs" aria-label="Серии"><header data-i="M12 21c4 0 6.500-2.600 6.500-6.200 0-4.300-3.500-5.800-4-10.300-3 1.500-4 4-3.800 6.500C9 10.500 8.500 9.500 8.500 8 6.500 10 5.500 12.300 5.500 14.800 5.500 18.400 8 21 12 21z"><h2>Серии</h2><button class="link" id="run-add">+ Серия</button></header><ul id="rl"></ul></section>
-  </main>
-  <main id="p-week" hidden><section class="pan" id="wk" aria-label="Неделя"><div class="row"><h2 id="wk-h" style="margin-right:auto"></h2><button class="link" id="wk-open"></button><button class="rnd" data-go="-7" aria-label="Предыдущая неделя">←</button><button class="rnd" data-go="7" aria-label="Следующая неделя">→</button></div><p class="dim" id="wk-n"></p><div class="wk" id="wk-g"></div></section></main>
-  <main class="grid" id="p-year" hidden>
-    <section class="pan card" id="word" aria-label="Слово года"><header data-i="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"><h2>Слово года</h2><button class="link" id="word-ed"></button></header><b id="wd-t" style="overflow-wrap:anywhere"></b><p class="dim" id="wd-n"></p></section>
-    <section class="pan card" id="goals" aria-label="Цели"><header data-i="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12v.01"><h2>Цели</h2><button class="link" id="goal-add">+ Цель</button></header><ul id="gl"></ul></section>
-    <section class="pan card" id="wheel" aria-label="Колесо жизни"><header data-i="M12 3l8 5.800-3 9.400H7L4 8.800zM12 12V3M12 12l8-3.200M12 12l5 6.200M12 12l-5 6.200M12 12L4 8.800"><h2>Колесо жизни</h2><small>оценка от 1 до 10</small></header><svg id="radar" viewBox="0 0 320 300" role="img" aria-label="Оценки сфер"></svg><div id="rate"></div></section>
-  </main>
-</div>
 
+  <main id="p-home">
+    <section id="hero" class="dk" aria-label="Цели">
+      <div class="mid"><span class="tag" id="g-tag"></span><h2 id="g-t"></h2><p id="g-meta"></p><div id="g-step"></div></div>
+      <div class="low"><div><p id="g-pl"></p><div class="w" id="g-pct"></div></div><div class="r" id="g-bars"></div></div>
+      <div class="strip" id="g-strip" role="group" aria-label="Цели в работе"></div>
+    </section>
+    <div class="dayhead"><h2 id="d-h"></h2><button class="rnd" data-go="-1" aria-label="Предыдущий день">←</button><button class="soft" id="d-today"></button><button class="rnd" data-go="1" aria-label="Следующий день">→</button><button id="d-plan" disabled></button></div>
+    <div class="cols">
+      <div>
+        <section class="card" id="todo" aria-label="Дела на день"><header><b class="pillday w" id="d-num"></b><span id="d-wd"></span><b class="w mla" id="d-sum"></b></header><div id="d-seg"></div><ul id="l-task"></ul><form class="add" id="quick"><input class="fld" id="q-t" maxlength="200" placeholder="Созвон в 19:00" aria-label="Новое дело"><button class="rnd" aria-label="Добавить дело">+</button></form></section>
+        <section class="card" id="habits" aria-label="Привычки на день"><header data-i="M5 12.500l4.500 4.500L19 7.500"><h2>Привычки</h2><small id="h-n"></small><button class="link" data-new="habit" disabled>+ Привычка</button></header><ul id="l-habit"></ul></section>
+        <section class="card" id="inbox" aria-label="Без даты"><header data-i="M4 13l3-8h10l3 8v6H4zM4 13h5l1 2.500h4l1-2.500h5"><h2>Без даты</h2><small id="i-n"></small></header><ul id="l-inbox"></ul><form class="add" id="dump"><textarea id="dump-t" rows="1" maxlength="4000" placeholder="Дело или список дел" aria-label="Дела, каждое с новой строки"></textarea><button class="rnd" aria-label="Разложить дела">↑</button></form></section>
+        <section class="card" id="mood" aria-label="Самочувствие"><header data-i="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.500 14.500c1.800 2 5.200 2 7 0M9 9.500v.5M15 9.500v.5"><h2>Самочувствие</h2></header><div><p style="margin-bottom:6px">Настроение</p><div class="five" id="v-mood" data-k="mood" role="group" aria-label="Настроение"></div></div><div><p style="margin-bottom:6px">Энергия</p><div class="five" id="v-energy" data-k="energy" role="group" aria-label="Энергия"></div></div></section>
+      </div>
+      <div>
+        <section class="card" id="water" aria-label="Вода и напитки"><header data-i="M12 3.500s6.500 6.700 6.500 11a6.500 6.500 0 0 1-13 0c0-4.300 6.500-11 6.500-11z"><h2>Вода и напитки</h2></header>
+          <div class="wbox"><svg class="glass" viewBox="0 0 120 172" aria-hidden="true"><defs><clipPath id="gc"><path d="M13 14h94l-9 140a10 8 0 0 1-10 8H32a10 8 0 0 1-10-8z"/></clipPath><linearGradient id="gs"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".22" stop-color="#fff" stop-opacity=".05"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient><g id="gd"></g></defs><g clip-path="url(#gc)" id="gl2"></g><ellipse id="gt" cx="60" rx="44" ry="6"/><path d="M10 10h100l-10 146a12 9 0 0 1-12 9H32a12 9 0 0 1-12-9z" fill="url(#gs)" stroke="currentColor" stroke-opacity=".5" stroke-width="1.500"/><ellipse cx="60" cy="10" rx="50" ry="7" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.500"/></svg>
+          <div><div class="num"><span id="w-n"></span><button class="aim" id="w-g" title="Изменить цель"></button></div><p id="w-l"></p><div id="w-seg"></div><div class="row"><small id="w-at"></small><button class="link mla" id="w-" data-log>Отменить</button></div></div></div>
+          <div id="drinks"></div></section>
+        <section class="card" id="read" aria-label="Чтение"><header data-i="M12 6c-2-1.500-5-1.500-8-1v13c3-.5 6-.5 8 1 2-1.500 5-1.500 8-1V5c-3-.5-6-.5-8 1zM12 6v13"><h2>Чтение</h2><button class="link" id="r-book"></button></header><div><b id="r-t"></b><p class="dim" id="r-p"></p></div><div class="num"><span id="r-n"></span><span id="r-g"></span></div><span class="ln"><i id="r-l"></i></span><div class="hist" id="r-h" aria-hidden="true"></div><div class="row"><small>30 дней</small><button class="rnd mla" id="r-" data-log aria-label="Меньше на 5 страниц">−</button><button class="soft" id="r+" data-log>+ 5 страниц</button></div></section>
+        <section class="card" id="weight" aria-label="Вес"><header data-i="M5 5h14v14H5zM9 9.500a4 4 0 0 1 6 0M12 11.500l1.500-2"><h2>Вес</h2><div class="seg2 mla" id="v-per" role="group" aria-label="Период"><button data-p="7">7 д</button><button data-p="30">30 д</button><button data-p="90">3 м</button></div></header><div class="num"><span id="v-n"></span><span id="v-kg">кг</span><b class="mla" id="v-d"></b></div><div id="v-c"></div><button class="soft" id="v-set" data-log>Записать вес</button></section>
+      </div>
+      <div>
+        <section class="card" id="sleep" aria-label="Сон"><header data-i="M19 14.500A8 8 0 1 1 9.500 5a6.500 6.500 0 0 0 9.500 9.500z"><h2>Сон</h2><small id="s-avg"></small></header><svg id="gauge" viewBox="0 0 300 172" role="slider" tabindex="0" aria-label="Сколько спал" aria-valuemin="4" aria-valuemax="9"></svg><div class="row"><span id="s-r"></span><button class="link mla" id="s-set" data-log>Точное время</button></div></section>
+        <section class="card" id="aim" aria-label="Цель недели"><header data-i="M6 21V4M6 5h11l-2.500 3.500L17 12H6"><h2>Цель недели</h2><button class="link" id="a-ed"></button></header><div id="a-b"></div></section>
+        <section class="card" id="move" aria-label="Движение"><header data-i="M13 3L5 14h6l-1 7 8-11h-6z"><h2>Движение</h2><button class="aim mla" id="m-g" title="Изменить цель"></button></header><div class="num"><span id="m-n"></span><span>мин</span></div><span class="ln"><i id="m-l"></i></span><div class="row"><button class="rnd mla" id="m-" data-log aria-label="Меньше на 10 минут">−</button><button class="soft" id="m+" data-log>+ 10 минут</button></div></section>
+        <section class="card" id="word" aria-label="Слово года"><header data-i="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"><h2>Слово года</h2><button class="link" id="word-ed"></button></header><b class="w" id="wd-t" style="font-size:36px;line-height:1.1;overflow-wrap:anywhere"></b><p class="dim" id="wd-n"></p></section>
+      </div>
+    </div>
+    <section class="card" id="wheel" aria-label="Колесо жизни"><header data-i="M12 3l8 5.800-3 9.400H7L4 8.800zM12 12V3M12 12l8-3.200M12 12l5 6.200M12 12l-5 6.200M12 12L4 8.800"><h2>Колесо жизни</h2><small>оценка от 1 до 10</small></header><svg id="radar" viewBox="0 0 320 300" role="img" aria-label="Оценки сфер"></svg><div id="rate"></div></section>
+  </main>
+
+  <main id="p-habits" hidden>
+    <section class="card" aria-label="Привычки за месяц"><div class="head"><div><p>Выполнено за месяц</p><div class="w n" id="mg-p"></div></div><div><p>Идеальных дней</p><div class="w n" id="mg-i"></div></div><div class="nav mla"><button class="rnd" data-hm="-1" aria-label="Предыдущий месяц">‹</button><b id="hm"></b><button class="rnd" data-hm="1" aria-label="Следующий месяц">›</button></div></div>
+      <div class="scr" id="mg-s"><div id="mg"></div></div>
+      <div class="leg"><span><i class="cell m">–</i>Пропущено</span><span><i class="cell f"></i>Впереди</span><span><i class="cell no"></i>Не в плане</span></div></section>
+    <div class="four" id="mg-c"></div>
+    <section class="card" id="runs" style="margin-top:14px" aria-label="Серии"><header data-i="M12 21c4 0 6.500-2.600 6.500-6.200 0-4.300-3.500-5.800-4-10.300-3 1.500-4 4-3.800 6.500C9 10.500 8.500 9.500 8.500 8 6.500 10 5.500 12.300 5.500 14.800 5.500 18.400 8 21 12 21z"><h2>Серии «без чего-то»</h2><button class="link" id="run-add">+ Серия</button></header><ul id="rl"></ul></section>
+  </main>
+
+  <main id="p-money" hidden><div class="fin">
+    <div><section class="card" aria-label="Счета"><div><p>Общий капитал</p><div class="w n" id="f-all"></div></div><div class="accs" id="f-acc"></div><div class="three"><button class="go" data-op="out">− Расход</button><button class="soft" data-op="in">+ Доход</button><button class="soft" data-op="move">⇄ Перевод</button></div></section>
+      <section class="card" aria-label="Операции"><header><h2 id="f-oh"></h2><button class="link" id="f-more"></button></header><ul id="f-ops"></ul></section></div>
+    <div><section class="card" aria-label="Куда ушли деньги"><div class="head"><div><p id="f-ml"></p><div class="w n" id="f-sum"></div></div><div class="nav mla"><button class="rnd" data-fm="-1" aria-label="Предыдущий месяц">‹</button><b id="fm"></b><button class="rnd" data-fm="1" aria-label="Следующий месяц">›</button></div></div><div class="cal" id="f-cal"></div><div class="split" id="f-split" aria-hidden="true"></div><ul class="cats" id="f-cats"></ul></section><section class="card" id="f-pig" aria-label="Копилки" hidden><header data-i="M5 12a7 5.500 0 0 1 11-4.300L19 6.500v4l1.500 1v3l-2 .8L16.500 19H14v-1.500h-3V19H8.500l-1-2.500A6 6 0 0 1 5 12zM14.500 11h.01"><h2>Копилки</h2></header><ul id="f-pigs"></ul></section></div>
+  </div></main>
+
+  <main id="p-week" hidden><div class="dayhead" style="margin-top:0"><h2 id="wk-n"></h2><div class="nav"><button class="rnd" data-go="-7" aria-label="Предыдущая неделя">‹</button><b id="wk-h" style="min-width:220px"></b><button class="rnd" data-go="7" aria-label="Следующая неделя">›</button></div></div><div id="wg"></div></main>
+</div>
 <dialog id="edit" aria-labelledby="e-head"><form id="e-form">
   <h2 id="e-head"></h2>
   <div class="pick" id="e-kind"><label>Задача<input type="radio" name="kind" id="e-ktask" value="task"></label><label>Привычка<input type="radio" name="kind" id="e-khabit" value="habit"></label></div>
   <label>Название<input id="e-title" maxlength="200" required></label>
   <label>Сфера<select id="e-sphere"></select></label>
-  <div class="two"><label>Время<input id="e-time" type="time"></label><label>Сколько<select id="e-len"><option value="0.5">30 минут</option><option value="1">1 час</option><option value="1.5">1,5 часа</option><option value="2">2 часа</option><option value="3">3 часа</option><option value="4">4 часа</option><option value="8">8 часов</option></select></label></div>
-  <label id="e-datebox">День<input id="e-date" type="date"></label>
+  <div class="two"><label>Время<input id="e-time" type="time"></label><label id="e-datebox">День<input id="e-date" type="date"></label></div>
+  <label id="e-goalbox">К какой цели<select id="e-goal"></select></label>
   <fieldset id="e-daysbox"><legend>По каким дням</legend><div class="pick" id="e-days"></div></fieldset>
   <p id="e-err" class="del" role="alert" hidden>Выбери хотя бы один день</p>
   <div class="row"><button type="button" class="del" id="e-del">Удалить</button><button type="button" class="soft" id="e-no">Отмена</button><button class="go">Сохранить</button></div>
@@ -288,6 +361,7 @@ const wd=s=>(day(s).getDay()+6)%7; // 0 = понедельник
 // Задача висит каждый день от своей даты до дня выполнения, поэтому вчерашний индекс помнит несделанное.
 function due(i,d,today){
   if(i.kind==='habit')return i.from<=d&&!(i.to&&d>=i.to)&&i.days.includes(wd(d));
+  if(!i.date)return i.kind==='task'&&i.doneOn===d; // без даты: попадает только в день, когда сделано
   return i.kind==='task'&&i.date<=d&&d<=(i.doneOn||(today>i.date?today:i.date));
 }
 const isDone=(i,d)=>i.kind==='habit'?!!i.marks?.[d]:i.doneOn===d;
@@ -315,17 +389,12 @@ function parse(line,today){
   s=s.replace(/\s+/g,' ').replace(/ ([,.;])/g,'$1').replace(/^[\s,.;]+|[\s,;]+$/g,'')||line.trim();
   return{title:s[0].toUpperCase()+s.slice(1),date,time};
 }
-const hour=t=>+t.slice(0,2)+t.slice(3)/60;
-// дела, которые идут одновременно, встают рядом: k — номер дорожки, n — сколько их
-function lanes(list){
-  const out=[];let group=[],ends=[],till=-1;
-  const close=()=>{group.forEach(e=>e.n=ends.length);group=[];ends=[]};
-  for(const e of list.map(e=>({...e})).sort((a,b)=>a.s-b.s)){
-    if(e.s>=till)close();
-    let k=ends.findIndex(x=>x<=e.s);if(k<0)k=ends.length;
-    ends[k]=e.s+e.l;till=Math.max(till,ends[k]);e.k=k;group.push(e);out.push(e);
-  }
-  close();return out;
+// остатки считаем в копейках, чтобы не копились ошибки дробей
+function balances(docs){
+  const c=x=>Math.round((+x||0)*100),b={};
+  for(const a of docs)if(a.kind==='acc')b[a.id]=c(a.start);
+  for(const o of docs)if(o.kind==='op'){if(o.acc in b)b[o.acc]+=o.type==='in'?c(o.sum):-c(o.sum);if(o.type==='move'&&o.to in b)b[o.to]+=c(o.sum)}
+  for(const k in b)b[k]/=100;return b;
 }
 const between=(a,b)=>Math.round((day(b)-day(a))/864e5);
 // end core
@@ -343,9 +412,10 @@ const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const fmt=(s,o)=>day(s).toLocaleDateString('ru',o),long=s=>fmt(s,{day:'numeric',month:'long'}),cap=s=>s[0].toUpperCase()+s.slice(1);
 const pr=new Intl.PluralRules('ru'),plural=(n,a,b,c)=>n+' '+({one:a,few:b}[pr.select(n)]||c);
 let today=iso(new Date()),sel=today,docs=[],col=null,editing=null,undo=null,toastT=0,key='';
+let hm=today.slice(0,7),fm=hm,fday='',fall=false,per=30,gsel='';try{gsel=localStorage.getItem('goal')||''}catch{}
 
-const spheres=()=>docs.filter(x=>x.kind==='sphere').sort((a,b)=>a.at-b.at);
-const items=(kind,d)=>docs.filter(i=>i.kind===kind&&due(i,d,today)).sort((a,b)=>a.at-b.at);
+const of=kind=>docs.filter(x=>x.kind===kind).sort((a,b)=>a.at-b.at),spheres=()=>of('sphere');
+const items=(kind,d)=>of(kind).filter(i=>due(i,d,today));
 const allDay=d=>[...items('task',d),...items('habit',d)];
 // План дня хранит то, что в него НЕ вошло (log.out): дело, добавленное позже, попадает в план само. Нет плана — считается всё.
 const outOf=d=>log(d).out,inPlan=(i,d)=>!outOf(d)?.includes(i.id),onDay=d=>allDay(d).filter(i=>inPlan(i,d));
@@ -358,7 +428,7 @@ function save(id,fn){
   return chain[id]=(chain[id]||Promise.resolve()).then(run).catch(e=>{toast(e?.code==='quota_exceeded'?'Место закончилось: удали старые задачи':'Не сохранилось, попробуй ещё раз');drawn={};draw()});
 }
 const put=(id,data)=>save(id,r=>r.set(data)),patch=(id,data)=>save(id,r=>r.update(data));
-const create=data=>put(col.doc().id,{...data,at:Date.now()});
+const create=data=>{const id=col.doc().id;put(id,{...data,at:Date.now()});return id};
 const body=({id,...rest})=>rest;
 function toast(text,back){
   $('t-text').textContent=text;undo=back||null;$('t-undo').hidden=!back;$('toast').hidden=false;
@@ -370,88 +440,203 @@ for(const h of all('[data-i]'))h.insertAdjacentHTML('afterbegin',ico(h.dataset.i
 $('e-days').innerHTML=WD.map((w,i)=>`<label>${w}<input type="checkbox" id="e-d${i}"></label>`).join('');
 $('cfg2').innerHTML=ico('M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4');
 
-// перерисовываем только то, что изменилось: не сбиваются ползунки и наливание стакана
+// перерисовываем только то, что изменилось: не сбиваются ползунки и фокус
 let drawn={};const html=(id,h)=>{if(drawn[id]!==h){drawn[id]=h;$(id).innerHTML=h}};
 // запись дня и настройки — по одной на ключ, поэтому с двух устройств они складываются, а не двоятся
 const fresh=new Set(),log=d=>find('log-'+d)||{},set=()=>find('settings')||{};
 function upsert(id,base,data){if(!col)return;const has=find(id)||fresh.has(id);fresh.add(id);if(has)patch(id,data);else put(id,{...base,at:Date.now(),...data})}
 const setLog=data=>{if(sel<=today)upsert('log-'+sel,{kind:'log',date:sel,marks:{}},data)},setSet=data=>upsert('settings',{kind:'set'},data);
-const num=(x,d)=>x!==null&&x!==''&&Number.isFinite(+x)?+x:d,ru=x=>String(x).replace('.',',');
+const num=(x,d)=>x!==null&&x!==''&&Number.isFinite(+x)?+x:d,ru=x=>String(x).replace('.',','),lim=(x,a,b)=>Math.max(a,Math.min(b,x));
 const goalOf=()=>({drink:num(set().drinkGoal,8),move:num(set().moveGoal,30),read:num(set().readGoal,20)});
+const ln=(v,c)=>`<span class="ln"><i style="width:${lim(v,0,100)}%${c?';background:'+c:''}"></i></span>`;
+const seg=(n,y)=>`<div class="seg">${Array.from({length:n},(_,i)=>`<i class="${i<y?'y':''}"></i>`).join('')}</div>`;
+const ring=(v,t)=>`<span class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/>${v>0?`<circle cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100-lim(v,0,100)}"/>`:''}</svg><div>${t}</div></span>`;
+
+// точечные цифры: строки 5×7, каждое число — строка точек
+const DOT={0:[14,17,17,17,17,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,6,8,16,31],3:[30,1,1,14,1,1,30],4:[17,17,17,31,1,1,1],5:[31,16,30,1,1,17,14],6:[14,16,16,30,17,17,14],7:[31,1,2,4,4,4,4],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,1,14],':':[0,1,0,0,0,1,0],',':[0,0,0,0,0,1,2],'—':[0,0,0,7,0,0,0]},DW={':':1,',':2,'—':3};
+function dot(s){let x=0,r='';for(const c of String(s)){const w=DW[c]||5;(DOT[c]||[]).forEach((row,y)=>{for(let i=0;i<w;i++)if(row>>(w-1-i)&1)r+=`<circle cx="${x+i+.5}" cy="${y+.5}" r=".4"/>`});x+=w+1}return[Math.max(1,x-1),r]}
+const dots=(s,c='')=>{const[w,r]=dot(s);return`<svg class="dots ${c}" viewBox="0 0 ${w} 7" role="img" aria-label="${esc(s)}">${r}</svg>`};
 
 // у каждого напитка свой естественный цвет: верх и низ перелива
-const DR={water:['Вода','#a9e0fb','#4aa9e6'],tea:['Чай','#d98a3a','#9a4a14'],coffee:['Кофе','#8a5632','#4a2714'],juice:['Сок','#ffc23d','#ff8a14'],milk:['Молоко','#fffdf8','#e9e0d0']};
+const DR={water:['Вода','#8fd6fb','#3b9fe0'],tea:['Чай','#d98a3a','#9a4a14'],coffee:['Кофе','#8a5632','#4a2714'],juice:['Сок','#ffc23d','#ff8a14'],milk:['Молоко','#fffdf8','#e9e0d0']};
 const drinks=d=>Object.entries(log(d).marks||{}).filter(([,v])=>DR[v]).sort(([a],[b])=>a<b?-1:1);
-function cup(k,i,pour){
-  const mug=k==='tea'||k==='coffee',body=mug?'M4 10h24v20a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z':'M3 3h26l-3 30a4 4 0 0 1-4 3.500H10A4 4 0 0 1 6 33z',d=DR[k];
-  return`<svg viewBox="0 0 ${mug?36:32} 38"><defs><clipPath id="cc${i}"><path d="${body}"/></clipPath>${d?`<linearGradient id="cg${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${d[1]}"/><stop offset=".9" stop-color="${d[2]}"/></linearGradient>`:''}</defs><g clip-path="url(#cc${i})"><rect width="36" height="38" fill="var(--soft)"/>${d?`<rect class="${pour?'pour':''}" y="${mug?14:9}" width="36" height="30" fill="url(#cg${i})"/>`:''}</g><path d="${body}${mug?'M28 15h2.500a4 4 0 0 1 0 11H28':''}" fill="none" stroke="var(--dim)" stroke-opacity="${d?1:.45}" stroke-width="1.600" stroke-linejoin="round"/></svg>`;
-}
 $('drinks').innerHTML=Object.entries(DR).map(([k,[t,a,b]])=>`<button data-log data-c="${k}" aria-label="Добавить: ${t}"><i style="background:linear-gradient(${a},${b})"></i>${t}</button>`).join('');
-let poured='';
+$('gd').innerHTML=Object.entries(DR).map(([k,[,a,b]])=>`<linearGradient id="g-${k}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('');
 
+/* ——— цели ——— */
+const steps=g=>Array.isArray(g?.steps)?g.steps:[],links=g=>docs.filter(x=>x.kind==='task'&&x.goal===g.id);
+// есть этапы — процент по ним, нет — по числу
+const goalPct=g=>{const s=steps(g),t=num(g.target,0);return s.length?Math.round(s.filter(x=>x.done).length/s.length*100):t>0?Math.round(lim(num(g.now,0)/t*100,0,100)):0};
+const until=d=>'до '+fmt(d,{day:'numeric',month:'long',year:'numeric'});
+function pace(g){
+  const p=goalPct(g),from=g.from||iso(new Date(g.at)),all=between(from,g.due),n=between(today,g.due);
+  if(p>=100)return['цель достигнута'];
+  if(n<0)return['срок прошёл '+plural(-n,'день','дня','дней')+' назад'];
+  const left=n?(pr.select(n)==='one'?'остался ':'осталось ')+plural(n,'день','дня','дней'):'срок сегодня';
+  const gap=p-(all>0?(all-n)/all*100:0);return[left,all>6?gap>10?'с опережением':gap<-10?'отстаёшь от срока':'в темпе':''].filter(Boolean);
+}
+function hero(list,p){
+  const gs=of('goal'),g=gs.find(x=>x.id===gsel)||gs.find(x=>goalPct(x)<100)||gs[0];
+  if(!g){
+    html('g-tag','');html('g-t','Какая цель главная?');html('g-meta','Большая цель, её срок и этапы будут здесь, на самом видном месте');
+    html('g-step','<div class="row"><button class="go" data-goal="">+ Поставить цель</button></div>');
+    html('g-pl','Сделано сегодня');html('g-pct',(p??0)+'%');
+    const part=k=>{const l=list.filter(x=>x.kind===k);return l.length?l.filter(x=>isDone(x,sel)).length/l.length*100:0};
+    html('g-bars',`<div><span>Дела</span>${ln(part('task'))}</div><div><span>Привычки</span>${ln(part('habit'))}</div>`);html('g-strip','');return;
+  }
+  const s=steps(g),i=s.findIndex(x=>!x.done),c=s[i],sp=find(g.sphere),n=num(g.now,0),t=num(g.target,0),l=links(g),pc=goalPct(g),unit=g.unit?' '+g.unit:'';
+  html('g-tag',sp?ico(look(sp)[1])+esc(sp.name):'');html('g-t',esc(g.title));
+  html('g-meta',esc((g.due?[until(g.due),...pace(g)]:[pc>=100?'цель достигнута':'без срока']).join(' · ')));
+  html('g-step',(c?`<small>Этап ${i+1} из ${s.length}</small><h3>${esc(c.t)}</h3>${c.date?`<small>${until(c.date)}</small>`:''}`:t>0&&!s.length?`<small>Сейчас</small><h3>${esc(ru(n)+' из '+ru(t)+unit)}</h3>`:'')
+    +`<div class="row">${c?`<button class="go" data-step="${esc(g.id)}">✓ Отметить</button>`:t>0&&!s.length?`<button class="go" data-now="${esc(g.id)}">Обновить</button>`:''}<button class="soft" data-goal="${esc(g.id)}">Изменить</button></div>`);
+  html('g-pl','Общий прогресс');html('g-pct',pc+'%');
+  html('g-bars',(s.length?`<div><span>Этапы</span>${seg(s.length,s.filter(x=>x.done).length)}</div>`:'')+(s.length&&t>0?`<div><span>${esc(ru(n)+' из '+ru(t)+unit)}</span>${ln(n/t*100)}</div>`:'')
+    +(l.length?`<div><span>Дела ${l.filter(x=>x.doneOn).length} из ${l.length}</span>${ln(l.filter(x=>x.doneOn).length/l.length*100)}</div>`:''));
+  html('g-strip',gs.map(x=>{const q=steps(x),k=q.find(y=>!y.done),v=goalPct(x),sub=v>=100?'готово':k?k.t:q.length||!num(x.target,0)?x.due?until(x.due):'':ru(num(x.now,0))+' из '+ru(num(x.target,0))+(x.unit?' '+x.unit:'');
+    return`<button class="gp" id="gp-${esc(x.id)}" data-gsel="${esc(x.id)}" aria-pressed="${x===g}">${ring(v,q.length?q.filter(y=>y.done).length+'/'+q.length:v+'%')}<span>${esc(x.title)}${sub?`<small>${esc(sub)}</small>`:''}</span></button>`}).join('')+'<button class="gp" data-goal="" style="padding-left:20px">+ Цель</button>');
+}
+
+/* ——— день ——— */
 const byTime=(a,b)=>(a.time||'99').localeCompare(b.time||'99')||a.at-b.at;
+const chk=(i,d,id)=>`<label class="chk"><input type="checkbox" id="${id}-${esc(i.id)}" data-chk="${esc(i.id)}" data-d="${d}" aria-label="Выполнено: ${esc(i.title)}"${isDone(i,d)?' checked':''}${d>today||!col?' disabled':''}></label>`;
+const ttl=(i,more)=>`<button class="t" data-edit="${esc(i.id)}" title="Изменить">${esc(i.title)}${more.some(Boolean)?`<small>${esc(more.filter(Boolean).join(', '))}</small>`:''}</button>`;
+const late=()=>of('task').filter(x=>x.date&&x.date<today&&!x.doneOn);
 function rows(){
-  const own=i=>inPlan(i,sel),order=(a,b)=>own(b)-own(a)||byTime(a,b),tasks=items('task',sel).sort(order),habits=items('habit',sel).sort(order),mine=tasks.filter(own),cls=i=>(isDone(i,sel)?'done':'')+(own(i)?'':' out'),off=sel>today||!col?' disabled':'';
-  const chk=i=>`<label class="chk"><input type="checkbox" id="c-${esc(i.id)}" data-id="${esc(i.id)}" aria-label="Выполнено: ${esc(i.title)}"${isDone(i,sel)?' checked':''}${off}></label>`;
-  const ttl=(i,more)=>`<button class="t" id="b-${esc(i.id)}" data-edit="${esc(i.id)}" title="Изменить">${esc(i.title)}${more?`<small>${esc(more)}</small>`:''}</button>`;
-  $('todo-n').textContent=mine.length?`${mine.filter(i=>isDone(i,sel)).length} из ${mine.length}`:'';
-  html('l-task',tasks.map(i=>`<li class="${cls(i)}"><time>${esc(i.time||'—')}</time>${ttl(i,[own(i)?'':'не в плане',i.date<sel?'с '+long(i.date):''].filter(Boolean).join(', '))}${chk(i)}</li>`).join('')||'<li class="none">На этот день дел нет</li>');
-  html('l-habit',habits.map(i=>{const k=streak(i,sel,d=>!inPlan(i,d));
-    return`<li class="${cls(i)}">${chk(i)}${ttl(i,[own(i)?'':'не в плане',i.time,k>1?plural(k,'раз','раза','раз')+' подряд':''].filter(Boolean).join(', '))}<span class="sq" aria-hidden="true">${Array.from({length:7},(_,n)=>{const d=shift(sel,n-6);return`<i class="${isDone(i,d)?'y':due(i,d,today)?'':'no'}${n===6?' now':''}">${day(d).getDate()}</i>`}).join('')}</span></li>`}).join('')||'<li class="none">На этот день привычек нет</li>');
+  const own=i=>inPlan(i,sel),order=(a,b)=>own(b)-own(a)||byTime(a,b),habits=items('habit',sel).sort(order),mine=habits.filter(own),cls=i=>'li '+(isDone(i,sel)?'done':'')+(own(i)?'':' out');
+  html('l-task',items('task',sel).sort(order).map(i=>`<li class="${cls(i)}"><time>${i.time?dots(i.time,'s'):'—'}</time>${ttl(i,[own(i)?'':'не в плане',i.date&&i.date<sel?'с '+long(i.date):'',find(i.goal)?.title])}${chk(i,sel,'c')}</li>`).join('')||'<li class="li none">На этот день дел нет</li>');
+  html('l-habit',habits.map(i=>{const k=streak(i,sel,d=>!inPlan(i,d));return`<li class="${cls(i)}">${chk(i,sel,'c')}${ttl(i,[own(i)?'':'не в плане',i.time,k>1?plural(k,'раз','раза','раз')+' подряд':''])}</li>`}).join('')||'<li class="li none">На этот день привычек нет</li>');
+  $('h-n').textContent=mine.length?`${mine.filter(i=>isDone(i,sel)).length} из ${mine.length}`:'';
+  const box=of('task').filter(x=>!x.date&&!x.doneOn);$('i-n').textContent=box.length||'';
+  html('l-inbox',box.map(i=>`<li class="li">${chk(i,sel,'c')}${ttl(i,[find(i.goal)?.title])}<button class="rnd" style="background:none" data-take="${esc(i.id)}" aria-label="Поставить на ${long(sel)}: ${esc(i.title)}" title="Поставить на ${long(sel)}">${ico('M5 6h14v14H5zM5 10h14M9 3.500v4M15 3.500v4')}</button></li>`).join('')||'<li class="li none">Сюда попадают дела, у которых нет дня</li>');
+}
+// линия по точкам [x 0..1, y 0..1]; нулевой отрезок с круглым концом — точка, которая не сплющивается
+const path=p=>p.map(([x,y],i)=>(i?'L':'M')+(x*1000).toFixed(1)+' '+(100-y*100).toFixed(1)).join('');
+const chart=(p,cls,c)=>`<svg class="${cls}" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${p.length>1?`<path d="${path(p)}L${p.at(-1)[0]*1000} 112L${p[0][0]*1000} 112z" fill="${c}" fill-opacity=".16"/><path d="${path(p)}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:''}<path d="${p.map(([x,y])=>`M${(x*1000).toFixed(1)} ${(100-y*100).toFixed(1)}h.01`).join('')}" stroke="${c}" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+const hm2=h=>{const m=Math.round(h*60);return m%60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):String(m/60)},clock=m=>{m=(m%1440+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
+const SL=['Плохо','Мало','Средне','Хорошо','Отлично'],slN=h=>lim(Math.floor(h)-4,0,4); // шкала 4–9 часов, по часу на ступень
+function gauge(h){
+  const A=f=>Math.PI*(1-f),P=(f,r)=>(150+r*Math.cos(A(f))).toFixed(1)+' '+(150-r*Math.sin(A(f))).toFixed(1),f=h?lim((h-4)/5,0,1):0,z=slN(h),on=i=>h&&Math.min(4,Math.floor(i/12))===z,[w,d]=dot(h?hm2(h):''),k=6;
+  html('gauge',`<defs><linearGradient id="gw" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#b9a2ff" stop-opacity="0"/><stop offset="1" stop-color="#cdbcff" stop-opacity=".85"/></linearGradient></defs>`
+    +(h?`<path d="M150 150L${P(z/5,116)}A116 116 0 0 1 ${P((z+1)/5,116)}z" fill="url(#gw)" opacity=".75"/>`:'')
+    +Array.from({length:61},(_,i)=>`<path d="M${P(i/60,102)}L${P(i/60,118)}" stroke="currentColor" stroke-opacity="${on(i)?1:.42}" stroke-width="${on(i)?2.4:1.6}" stroke-linecap="round"/>`).join('')
+    +SL.map((t,i)=>{const[x,y]=P((i+.5)/5,131).split(' ');return`<text transform="translate(${x} ${y}) rotate(${(i+.5)*36-90})"${h&&i===z?' style="fill:var(--ink)"':''}>${t}</text>`}).join('')
+    +(h?`<path d="M${P(f,84)}L${P(f,121)}" stroke="var(--ink)" stroke-width="3.500" stroke-linecap="round"/>`:'')
+    +`<g fill="currentColor" transform="translate(${150-w*k/2-(h?7:0)} 102) scale(${k})">${d}</g>${h?`<text x="${150+w*k/2+4}" y="143" style="fill:var(--ink);font-size:15px">ч</text>`:''}`);
+  $('gauge').setAttribute('aria-valuenow',h||4);$('gauge').setAttribute('aria-valuetext',h?hm2(h)+' ч, '+SL[z]:'не отмечено');
+  const wk=mins(log(sel).wake||'07:30');$('s-r').textContent=h?`${clock(wk-Math.round(h*60))}–${clock(wk)} · ${SL[z]}`:'Потяни по шкале';
 }
 function cards(){
-  const L=log(sel),G=goalOf(),S=set(),dr=drinks(sel),last7=Array.from({length:7},(_,i)=>shift(sel,i-6));
-  $('w-n').textContent=dr.length;$('w-g').textContent='из '+plural(G.drink,'стакана','стаканов','стаканов');$('w-s').textContent='воды '+dr.filter(x=>x[1]==='water').length;
-  html('cups',Array.from({length:Math.min(12,Math.max(G.drink,dr.length))},(_,i)=>cup(dr[i]?.[1],i,dr[i]&&dr[i][0]===poured)).join(''));
-  const sl=last7.map(d=>num(log(d).sleep,0)),had=sl.filter(Boolean);
-  $('s-n').textContent=L.sleep?ru(num(L.sleep,0)):'—';$('s-avg').textContent=had.length?`в среднем ${ru((had.reduce((a,b)=>a+b)/had.length).toFixed(1))}`:'';
-  html('sl',last7.map((d,i)=>`<li class="${i===6?'now':''}"><i style="height:${Math.max(3,Math.min(12,sl[i])*7)}px"></i>${WD[wd(d)]}</li>`).join(''));
+  const L=log(sel),G=goalOf(),S=set(),dr=drinks(sel),back=n=>Array.from({length:n},(_,i)=>shift(sel,i-n+1)),n=Math.max(G.drink,dr.length),H=140/n;
+  html('w-n',dots(dr.length));$('w-g').textContent='из '+plural(G.drink,'стакана','стаканов','стаканов');$('w-l').textContent=`${ru(dr.length/4)} из ${ru(G.drink/4)} л`;
+  html('w-seg',`<div class="seg">${Array.from({length:n},(_,i)=>`<i${dr[i]?` style="background:${DR[dr[i][1]][1]}"`:''}></i>`).join('')}</div>`);
+  // напитки лежат в стакане слоями, каждый своего цвета
+  html('gl2',`<rect width="120" height="172" fill="#fff" fill-opacity=".05"/>`+dr.map(([,k],i)=>`<rect y="${162-H*(i+1)}" width="120" height="${H+.5}" fill="url(#g-${k})"/>`).join(''));
+  const y=162-H*dr.length;$('gt').style.display=dr.length?'':'none';if(dr.length){$('gt').setAttribute('cy',y);$('gt').setAttribute('rx',46.5-(y-14)/15.5);$('gt').setAttribute('fill',DR[dr.at(-1)[1]][1])}
+  const at=dr.length?parseInt(dr.at(-1)[0].slice(0,8),36):0;$('w-at').textContent=at>1.7e12&&at<4e12?'в '+new Date(at).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}):'по 250 мл';
+  const had=back(7).map(d=>num(log(d).sleep,0)).filter(Boolean);$('s-avg').textContent=had.length>1?`в среднем ${hm2(had.reduce((a,b)=>a+b)/had.length)} ч`:'По плану 7–9 ч';
+  if(!drag)gauge(num(L.sleep,0));
   const mv=num(L.move,0),pg=num(L.pages,0),bar=(v,g)=>Math.min(100,g?v/g*100:100);
-  $('m-n').textContent=mv;$('m-g').textContent=`из ${G.move} мин`;$('m-arc').style.strokeDashoffset=100-bar(mv,G.move);$('m-arc').style.opacity=mv?1:0;
+  html('m-n',dots(mv));$('m-g').textContent=`цель ${G.move} мин`;$('m-l').style.width=bar(mv,G.move)+'%';
   for(const k of['mood','energy'])html('v-'+k,[1,2,3,4,5].map(n=>`<button data-log data-n="${n}" aria-pressed="${num(L[k],0)===n}">${n}</button>`).join(''));
   $('r-t').textContent=S.book||'Что сейчас читаешь?';$('r-book').textContent=S.book?'Изменить':'+ Книга';$('r-p').textContent=S.book?`страница ${num(S.bookPage,0)}${num(S.bookTotal,0)?' из '+num(S.bookTotal,0):''}`:'Страницы можно отмечать и без книги';
-  $('r-n').textContent=pg;$('r-g').textContent=`/ ${G.read} стр.`;$('r-l').style.width=bar(pg,G.read)+'%';
-  html('rl',docs.filter(x=>x.kind==='run').sort((a,b)=>a.at-b.at).map(r=>`<li><button class="t" data-run="${esc(r.id)}" title="Изменить">${esc(r.title)}</button><b>${Math.max(0,between(String(r.since),today))}</b><button class="rs" data-zero="${esc(r.id)}" aria-label="Начать заново: ${esc(r.title)}" title="Начать заново">${ico('M4.500 12a7.500 7.500 0 1 0 2.400-5.500L4.500 8.700M4.500 4.500v4.200h4.200')}</button></li>`).join('')||'<li class="none">Сколько дней держишься: без сладкого, без кофе после 16:00</li>');
+  html('r-n',dots(pg));$('r-g').textContent=`цель ${G.read} стр.`;$('r-l').style.width=bar(pg,G.read)+'%';
+  const rd=back(30).map(d=>num(log(d).pages,0)),top=Math.max(G.read,...rd);html('r-h',rd.map(v=>`<i class="${v?'y':''}" style="height:${v?Math.max(12,v/top*100):8}%"></i>`).join(''));
+  // вес: последний известный и линия за период
+  const ws=docs.filter(x=>x.kind==='log'&&num(x.weight,0)&&x.date<=sel).sort((a,b)=>a.date<b.date?-1:1),from=shift(sel,1-per),pts=ws.filter(x=>x.date>=from),v=pts.map(x=>+x.weight),lo=Math.min(...v),hi=Math.max(...v),last=ws.at(-1);
+  html('v-n',last?dots(ru(Math.round(last.weight*10)/10)):'');$('v-kg').hidden=!last;const df=v.length>1?Math.round((v.at(-1)-v[0])*10)/10:null;$('v-d').textContent=df===null?'':(df>0?'+':df<0?'−':'')+ru(Math.abs(df))+' кг';
+  html('v-c',pts.length?chart(pts.map(x=>[.012+.976*between(from,x.date)/(per-1),hi>lo?.12+.76*(x.weight-lo)/(hi-lo):.5]),'chart','var(--l1)')+`<div class="row"><small>${fmt(from,{day:'numeric',month:'short'})}</small><small class="mla">${fmt(sel,{day:'numeric',month:'short'})}</small></div>`:`<p class="none">${ws.length?'За этот срок записей нет':'Запиши вес, и здесь появится график'}</p>`);
+  all('#v-per button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===per));
+  // цель недели: одна отметка в день, всего нужно aimNeed
+  const mon=shift(sel,-wd(sel)),need=lim(num(S.aimNeed,1),1,7),got=WD.filter((_,i)=>log(shift(mon,i)).aim).length,done=!!L.aim;
+  $('a-ed').textContent=S.aim?'Изменить':'+ Цель';
+  html('a-b',S.aim?`<div style="display:grid;gap:12px"><b>${esc(S.aim)}</b><div class="row"><span>${got>=need?'✓ Цель достигнута':`${got} из ${plural(need,'раза','раз','раз')}`}</span><b class="mla">${Math.min(100,Math.round(got/need*100))}%</b></div>${seg(need,got)}<small>${long(mon)} – ${long(shift(mon,6))}</small><div class="swipe">${done?`<span>${sel===today?'Сегодня':cap(long(sel))} отмечено</span><button class="back" data-aim="0" data-log aria-label="Снять отметку" title="Снять отметку">${ico('M9 7l-4 4 4 4M5 11h9a4.500 4.500 0 0 1 0 9h-3')}</button>`:`<span>Потяни, когда выполнишь</span><button data-aim="1" data-log aria-label="Отметить: ${esc(S.aim)}">${ico('M7 12.500l3.500 3.500L17 9')}</button>`}</div></div>`:'<p class="none">Одно дело, которое важно повторить за неделю: тренировка, прогулка, звонок родителям</p>');
+  $('wd-t').textContent=S.word||'—';$('wd-n').textContent=S.word?S.wordNote||'':'Одно слово, которое задаёт тон всему году';$('word-ed').textContent=S.word?'Изменить':'Выбрать';
   all('[data-log]').forEach(b=>b.disabled=sel>today||!col);
-}
-function week(){
-  const mon=shift(sel,-wd(sel)),days=WD.map((w,i)=>{const d=shift(mon,i),l=onDay(d),own=docs.filter(x=>x.kind==='task'?x.date===d:x.kind==='habit'&&due(x,d,today));
-    return{w,d,l,v:d>today?null:pct(l,d),free:own.filter(x=>x.kind==='task'&&!x.time),ev:lanes(own.filter(x=>x.time).map(x=>({i:x,s:hour(x.time),l:Math.min(num(x.len,1),24-hour(x.time))})))}});
-  const ev=days.flatMap(x=>x.ev),h0=Math.floor(Math.min(7,...ev.map(e=>e.s))),h1=Math.ceil(Math.max(22,...ev.map(e=>e.s+e.l))),past=days.filter(x=>x.v!==null);
-  const dn=(i,d)=>i.kind==='task'?!!i.doneOn:isDone(i,d),cls=x=>(x.d===today?' now':'')+(x.d===sel?' sel':'');
-  $('wk-h').textContent=`${long(mon)} – ${long(shift(mon,6))}`;$('wk-open').textContent='Открыть '+long(sel);
-  $('wk-n').textContent=past.length?`Выполнено в среднем ${Math.round(past.reduce((n,x)=>n+x.v,0)/past.length)}%`:'';
-  $('wk-g').style.setProperty('--hh',h1-h0);
-  html('wk-g','<span></span>'+days.map(x=>`<button id="k-${wd(x.d)}" class="${x.d===today?'now':''}" data-day="${x.d}" aria-pressed="${x.d===sel}"><small>${x.w}</small><b>${day(x.d).getDate()}</b><small class="p">${x.v!==null?x.v+'%':x.l.length&&x.d>today?plural(x.l.length,'дело','дела','дел'):'—'}</small></button>`).join('')
-   +'<span></span>'+days.map(x=>`<div class="day0${cls(x)}">${x.free.sort(byTime).map(i=>`<button data-edit="${esc(i.id)}" class="${dn(i,x.d)?'ok':''}">${esc(i.title)}</button>`).join('')}</div>`).join('')
-   +`<div class="hrs">${Array.from({length:h1-h0},(_,i)=>i%2?'':`<small style="--h:${i}">${i+h0}:00</small>`).join('')}</div>`
-   +days.map(x=>`<div class="col${cls(x)}">${x.ev.map(e=>`<button class="ev${dn(e.i,x.d)?' ok':''}" data-edit="${esc(e.i.id)}" style="--s:${e.s-h0};--l:${e.l};--k:${e.k};--n:${e.n}">${esc(e.i.title)}<small>${esc(e.i.time)}</small></button>`).join('')}</div>`).join(''));
 }
 function radar(sp,rate){
   const n=sp.length;$('radar').style.display=n>2?'':'none';if(n<3)return;
   const P=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[160+r*Math.cos(a),150+r*Math.sin(a)]},poly=r=>sp.map((_,i)=>P(i,r(i)).map(v=>v.toFixed(1)).join()).join(' ');
-  html('radar',[2,4,6,8,10].map(k=>`<polygon points="${poly(()=>k*11)}" fill="none" stroke="var(--dim)" stroke-opacity="${k===10?.5:.22}"/>`).join('')+`<polygon points="${poly(i=>rate[i]*11)}" fill="var(--fill)" fill-opacity=".28" stroke="var(--fill)" stroke-width="2.500" stroke-linejoin="round"/>`
-  +sp.map((s,i)=>{const[x,y]=P(i,rate[i]*11),[a,b]=P(i,126),t=s.name.length>14?s.name.slice(0,13)+'…':s.name;return`<circle cx="${x}" cy="${y}" r="4" fill="var(--fill)"/><text x="${a}" y="${b+4}" text-anchor="${Math.abs(a-160)<5?'middle':a>160?'start':'end'}">${esc(t)}</text>`}).join(''));
+  html('radar',[2,4,6,8,10].map(k=>`<polygon points="${poly(()=>k*11)}" fill="none" stroke="var(--dim)" stroke-opacity="${k===10?.5:.22}"/>`).join('')+`<polygon points="${poly(i=>rate[i]*11)}" fill="#c6b0f7" fill-opacity=".34" stroke="var(--act)" stroke-width="2.500" stroke-linejoin="round"/>`
+  +sp.map((s,i)=>{const[x,y]=P(i,rate[i]*11),[a,b]=P(i,126),t=s.name.length>14?s.name.slice(0,13)+'…':s.name;return`<circle cx="${x}" cy="${y}" r="4" fill="var(--act)"/><text x="${a}" y="${b+4}" text-anchor="${Math.abs(a-160)<5?'middle':a>160?'start':'end'}">${esc(t)}</text>`}).join(''));
 }
-function year(sp){
-  const S=set();$('t-year').textContent=today.slice(0,4);
-  $('wd-t').textContent=S.word||'—';$('wd-n').textContent=S.word?S.wordNote||'':'Одно слово, которое задаёт тон всему году';$('word-ed').textContent=S.word?'Изменить':'Выбрать';
-  html('gl',docs.filter(x=>x.kind==='goal').sort((a,b)=>a.at-b.at).map(g=>{const n=num(g.now,0),t=num(g.target,0);
-    return`<li><button class="t" data-goal="${esc(g.id)}" title="Изменить">${esc(g.title)}</button><small>${esc(`${ru(n)} из ${ru(t)} ${g.unit||''}`)}</small><span class="ln"><i style="width:${t>0?Math.max(0,Math.min(100,n/t*100)):0}%"></i></span></li>`}).join('')||'<li class="none">Например: прочитать 24 книги, пробежать 300 км</li>');
+function wheel(sp){
   const last7=Array.from({length:7},(_,i)=>shift(today,i-6));
-  radar(sp,sp.map(s=>Math.max(0,Math.min(10,num(s.rate,0)))));
+  radar(sp,sp.map(s=>lim(num(s.rate,0),0,10)));
   html('rate',sp.map(s=>{const all7=last7.flatMap(d=>onDay(d).filter(x=>x.sphere===s.id).map(x=>isDone(x,d)));
-    return`<label><span>${esc(s.name)}<small style="display:block">${all7.length?`неделя ${Math.round(all7.filter(Boolean).length/all7.length*100)}%`:'дел не было'}</small></span><input type="range" min="1" max="10" value="${num(s.rate,5)}" data-rate="${esc(s.id)}"><b>${num(s.rate,0)||'—'}</b></label>`}).join(''));
+    return`<label><span>${esc(s.name)}<small style="display:block">${all7.length?`неделя ${Math.round(all7.filter(Boolean).length/all7.length*100)}%`:'дел не было'}</small></span><input type="range" min="1" max="10" value="${num(s.rate,5)}" style="--v:${(num(s.rate,5)-1)/.09}%" data-rate="${esc(s.id)}"><b>${num(s.rate,0)||'—'}</b></label>`}).join(''));
 }
+
+/* ——— привычки за месяц ——— */
+const month=m=>{const n=new Date(+m.slice(0,4),+m.slice(5),0).getDate();return Array.from({length:n},(_,i)=>m+'-'+String(i+1).padStart(2,'0'))};
+const mshift=(m,n)=>iso(new Date(+m.slice(0,4),+m.slice(5)-1+n,1)).slice(0,7),mname=m=>cap(day(m+'-01').toLocaleDateString('ru',{month:'long'}))+' '+m.slice(0,4);
+function habits(){
+  const ds=month(hm),hs=of('habit').filter(h=>ds.some(d=>due(h,d,today))),T=ico('M6 12.500l4 4L18 8'),past=ds.filter(d=>d<=today);
+  const on=Object.fromEntries(ds.map(d=>{const l=hs.filter(h=>due(h,d,today)&&(inPlan(h,d)||isDone(h,d)));return[d,{n:l.length,y:l.filter(h=>isDone(h,d)).length}]}));
+  const rate=l=>{const n=l.reduce((a,d)=>a+on[d].n,0);return n?Math.round(l.reduce((a,d)=>a+on[d].y,0)/n*100):null};
+  const wk=[];ds.forEach((d,i)=>{if(!i||!wd(d))wk.push([]);wk.at(-1).push(d)});const c=Object.fromEntries(wk.flatMap((w,i)=>w.map(d=>[d,'c'+i%5])));
+  $('hm').textContent=mname(hm);html('mg-p',(rate(past)??0)+'%');const ideal=past.filter(d=>on[d].n&&on[d].y===on[d].n).length;html('mg-i',ideal);
+  $('mg').style.setProperty('--n',ds.length);
+  const G=(t,k,lo,hi)=>{const p=past.map(d=>[d,num(log(d)[k],0)]).filter(x=>x[1]);return`<div class="nm">${t}${p.length?'':'<small>нет отметок</small>'}</div>${chart(p.map(([d,v])=>[(+d.slice(8)-.5)/ds.length,lim((v-lo)/(hi-lo),.05,.95)]),'gr',k==='mood'?'var(--l2)':'var(--l3)')}`};
+  html('mg','<div class="nm"></div>'+ds.map(d=>`<div class="bars2 ${c[d]}">${on[d].y?`<i style="height:${on[d].y/on[d].n*100}%"></i>`:''}</div>`).join('')
+    +'<div class="nm"></div>'+wk.map(w=>{const v=rate(w.filter(d=>d<=today));return`<div class="wkp ${c[w[0]]}" style="grid-column:span ${w.length}">${v?`<i style="width:${v}%"></i>`:''}${w.length>1&&v!==null?`<b class="w ${v>58?'in':''}">${v}%</b>`:''}</div>`}).join('')
+    +'<div class="nm"><small>Привычка</small></div>'+ds.map(d=>`<div class="dh ${c[d]}${d===today?' now':''}"><small>${WD[wd(d)]}</small>${+d.slice(8)}</div>`).join('')
+    +hs.map(h=>`<button class="nm" data-edit="${esc(h.id)}" title="Изменить">${ico(look(find(h.sphere))[1])}<span>${esc(h.title)}</span></button>`+ds.map(d=>{
+      const y=isDone(h,d),w=d===today?' now':'';if(!due(h,d,today)||(!y&&!inPlan(h,d)))return'<span class="cell no"></span>';
+      if(d>today)return'<span class="cell f"></span>';
+      return`<button class="cell ${y?'y '+c[d]:d<today?'m':'f'}${w}" id="m-${esc(h.id)}-${d}" data-cell="${esc(h.id)}" data-d="${d}" aria-pressed="${y}" aria-label="${esc(h.title)}, ${long(d)}"${col?'':' disabled'}>${y?T:d<today?'–':''}</button>`}).join('')).join('')
+    +G('Настроение','mood',.5,5.5)+G('Сон','sleep',4,10));
+  const end=past.at(-1)||today,best=hs.map(h=>[h,streak(h,end,d=>!inPlan(h,d))]).sort((a,b)=>b[1]-a[1])[0],st=hs.map(h=>{const l=past.filter(d=>due(h,d,today)&&(inPlan(h,d)||isDone(h,d)));return[h,l.length?Math.round(l.filter(d=>isDone(h,d)).length/l.length*100):0]}).sort((a,b)=>b[1]-a[1])[0];
+  const avg=k=>{const v=past.map(d=>num(log(d)[k],0)).filter(Boolean);return v.length?v.reduce((a,b)=>a+b)/v.length:0},card=(t,v,s)=>`<section class="card"><p>${t}</p><div class="w n">${v}</div><small>${esc(s)}</small></section>`;
+  html('mg-c',card('Серия на конец месяца',best?.[1]?plural(best[1],'раз','раза','раз'):'—',best?.[1]?best[0].title:'появится после первых отметок')+card('Самая стабильная',st?.[1]?st[1]+'%':'—',st?.[1]?st[0].title:'появится после первых отметок')
+    +card('Настроение в среднем',avg('mood')?ru(avg('mood').toFixed(1)):'—','из 5')+card('Сон в среднем',avg('sleep')?hm2(avg('sleep'))+' ч':'—','по отмеченным дням'));
+  html('rl',of('run').map(r=>`<li class="li"><button class="t" data-run="${esc(r.id)}" title="Изменить">${esc(r.title)}<small>с ${esc(long(String(r.since)))}</small></button>${dots(Math.max(0,between(String(r.since),today)),'s2')}<button class="rnd" data-zero="${esc(r.id)}" aria-label="Начать заново: ${esc(r.title)}" title="Начать заново">${ico('M4.500 12a7.500 7.500 0 1 0 2.400-5.500L4.500 8.700M4.500 4.500v4.200h4.200')}</button></li>`).join('')||'<li class="li none">Сколько дней держишься: без сладкого, без кофе после 16:00</li>');
+}
+
+/* ——— финансы ——— */
+const CAT={food:['Продукты','#a5e8b5','M4 6h2l2 10h9l2-7H7M9 20h.01M16 20h.01'],home:['Жильё и ЖКХ','#93b1f8','M4 11l8-7 8 7v9H4zM10 20v-6h4v6'],car:['Транспорт','#f6dc8c','M5 16V9l2-4h10l2 4v7zM5 11h14M8 19v-3M16 19v-3'],shop:['Покупки','#f0a877','M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0'],cafe:['Кафе','#ec9ade','M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h2a2 2 0 0 1 0 4h-2'],fun:['Развлечения','#c8b2fa','M8 5l11 7-11 7z'],med:['Здоровье','#ef8289','M12 5v14M5 12h14'],etc:['Другое','#f3eef1','M6 12h.01M12 12h.01M18 12h.01']};
+const catOf=o=>CAT[o.cat]?o.cat:'etc',r2=x=>Math.round(x*100)/100,rub=x=>(x<0?'−':'')+Math.abs(r2(x)).toLocaleString('ru',{minimumFractionDigits:r2(x)%1?2:0,maximumFractionDigits:2})+' ₽';
+const ART=[['#ff5fa2','#5a7dff','#3ed598'],['#3a3d47','#54586a','#3a3d47'],['#ffb15c','#ff5f6d','#8a5cff'],['#4fe0d0','#4b8dff','#9a5cff']];
+const art=n=>{const[a,b,c]=ART[n%4],T='M206 150l34-68 34 68zM223 116h34l-17 34z';return`<svg viewBox="0 0 290 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="ar${n}" cx=".82" cy=".55" r=".7"><stop stop-color="${a}" stop-opacity=".75"/><stop offset=".45" stop-color="${b}" stop-opacity=".32"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient><linearGradient id="at${n}"><stop stop-color="${b}"/><stop offset=".6" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="290" height="180" fill="url(#ar${n})"/>${Array.from({length:11},(_,i)=>`<circle cx="276" cy="34" r="${14+i*11}" fill="none" stroke="${c}" stroke-opacity="${.34-i*.028}"/>`).join('')}<path d="${T}" fill="url(#at${n})" fill-opacity=".55" stroke="url(#at${n})" stroke-width="2" stroke-linejoin="round"/></svg>`};
+function money(){
+  const ac=of('acc'),ops=docs.filter(x=>x.kind==='op').sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at),bal=balances(docs);
+  $('f-all').textContent=rub(ac.reduce((s,a)=>s+bal[a.id],0));
+  html('f-acc',ac.map((a,i)=>`<button class="acc" id="ac-${esc(a.id)}" data-acc="${esc(a.id)}" title="Изменить">${art(i)}<span>${esc(a.title)}</span><b class="w">${rub(bal[a.id])}</b></button>`).join('')+`<button class="acc new" data-acc=""${ac.length?'':' style="aspect-ratio:auto;min-height:150px;flex-basis:100%"'}>+ Счёт${ac.length?'':'<small>карта, наличные или накопления</small>'}</button>`);
+  all('[data-op]').forEach(b=>b.disabled=!col||!ac.length||b.dataset.op==='move'&&ac.length<2);
+  const inM=ops.filter(o=>o.date.startsWith(fm)),list=fday?ops.filter(o=>o.date===fday):inM,show=fday||fall?list:list.slice(0,8);
+  $('f-oh').textContent=fday?'Операции, '+long(fday):'Последние операции';$('f-more').hidden=!fday&&!fall&&list.length<=8;$('f-more').textContent=fday?'Весь месяц':fall?'Свернуть':'Все '+list.length;
+  const nm=id=>find(id)?.title||'удалённый счёт';
+  html('f-ops',show.map(o=>{const k=catOf(o),t=o.type,[a,c,d]=t==='out'?CAT[k]:t==='in'?['Доход','#a9f0c2','M12 5v14M6 13l6 6 6-6']:['Перевод','#a9e2f5','M5 9h13l-3-3M19 15H6l3 3'];
+    return`<li><button class="op" data-opx="${esc(o.id)}" title="Изменить"><i style="--c:${c}">${ico(d)}</i><span>${esc(o.title||a)}<small>${esc([long(o.date),o.title&&t==='out'?a:'',t==='move'?nm(o.acc)+' → '+nm(o.to):nm(o.acc)].filter(Boolean).join(' · '))}</small></span><b class="${t==='in'?'in':''}">${t==='in'?'+':t==='out'?'−':''}${rub(o.sum)}</b></button></li>`}).join('')||`<li class="li none">${ac.length?'За этот месяц операций нет':'Сначала добавь счёт, потом расходы и доходы'}</li>`);
+  // календарь: плашки дня по категориям, высота — доля от самого дорогого дня
+  const ds=month(fm),outs=inM.filter(o=>o.type==='out'),sum=l=>l.reduce((s,o)=>s+num(o.sum,0),0),byCat=l=>{const m={};for(const o of l)m[catOf(o)]=(m[catOf(o)]||0)+num(o.sum,0);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const dd=ds.map(d=>outs.filter(o=>o.date===d)),top=Math.max(1,...dd.map(sum));
+  $('fm').textContent=mname(fm);$('f-ml').textContent='Расходы за '+day(fm+'-01').toLocaleDateString('ru',{month:'long'});$('f-sum').textContent=rub(sum(outs));
+  html('f-cal',WD.map(w=>`<small>${w}</small>`).join('')+'<span></span>'.repeat(wd(ds[0]))+ds.map((d,i)=>{const l=byCat(dd[i]),s=l.length>4?[...l.slice(0,3),['etc',l.slice(3).reduce((a,x)=>a+x[1],0)]]:l,inc=inM.some(o=>o.type==='in'&&o.date===d);
+    return`<button class="cd${d===today?' now':''}" id="fd-${d}" data-fd="${d}" aria-pressed="${d===fday}" aria-label="${long(d)}: ${dd[i].length?rub(sum(dd[i])):'без расходов'}"><b>${+d.slice(8)}${inc?'<span aria-label="был доход">+</span>':''}</b>${s.map(([k,v])=>`<i style="--c:${CAT[k][1]};--v:${(v/top).toFixed(3)}"></i>`).join('')}</button>`}).join(''));
+  const cs=byCat(outs);html('f-split',cs.map(([k,v])=>`<i style="--c:${CAT[k][1]};flex:${v}"></i>`).join(''));
+  html('f-cats',cs.map(([k,v])=>`<li><i style="--c:${CAT[k][1]}"></i>${CAT[k][0]}<b>${rub(Math.round(v))}</b></li>`).join('')||'<li class="none" style="grid-column:1/-1">Добавь первый расход, и здесь будет видно, куда уходят деньги</li>');
+  const pg=ac.filter(a=>num(a.need,0)>0);$('f-pig').hidden=!pg.length;
+  html('f-pigs',pg.map(a=>{const v=Math.round(lim(bal[a.id]/a.need*100,0,100));return`<li><div class="row"><span>${esc(a.title)}</span><b class="mla">${v}%</b></div>${ln(v)}<small>${rub(bal[a.id])} из ${rub(a.need)}</small></li>`}).join(''));
+}
+
+/* ——— неделя ——— */
+function week(){
+  const mon=shift(sel,-wd(sel)),sun=shift(mon,6),y=s=>fmt(s,{day:'numeric',month:'long',...(mon.slice(0,4)!==sun.slice(0,4)?{year:'numeric'}:{})}).replace(' г.',''),v=[];
+  $('wk-h').textContent=`${y(mon)} – ${y(sun)}`;
+  html('wg',WD.map((w,i)=>{const d=shift(mon,i),l=onDay(d).filter(x=>x.kind==='habit'||x.date===d||x.doneOn===d||d===today).sort(byTime),n=l.filter(x=>isDone(x,d)).length;if(d<=today&&l.length)v.push(n/l.length*100);
+    return`<section class="card${d===today?' now':''}" aria-label="${long(d)}"><header><button class="pillday w" data-day="${d}" title="Открыть день">${+d.slice(8)}</button><span>${w}${d===today?' · сегодня':''}</span><b class="w mla">${l.length?n+'/'+l.length:'—'}</b></header>${l.length?l.length>14?ln(n/l.length*100):seg(l.length,n):ln(0)}<ul>${l.map(x=>`<li class="li ${isDone(x,d)?'done':''}">${chk(x,d,'w'+i)}${ttl(x,[find(x.goal)?.title])}${x.time?`<small>${esc(x.time)}</small>`:''}</li>`).join('')}</ul><button class="link end" style="align-self:flex-start;margin-left:-8px" data-new="task" data-date="${d}"${col?'':' disabled'}>+ Добавить</button></section>`}).join('')
+    +(l=>`<section class="card" aria-label="Просрочено"><header><h2>Просрочено</h2><b class="w mla">${l.length}</b></header><ul>${l.map(x=>`<li class="li">${chk(x,today,'wl')}${ttl(x,['с '+long(x.date)])}</li>`).join('')||'<li class="none">Нет задач</li>'}</ul></section>`)(late()));
+  $('wk-n').textContent=v.length?`Выполнено в среднем ${Math.round(v.reduce((a,b)=>a+b)/v.length)}%`:'Неделя впереди';
+}
+
 function draw(){
-  const focus=document.activeElement?.id,sp=spheres(),list=onDay(sel),p=pct(list,sel),diff=between(today,sel);
-  const[num1,...mon]=long(sel).split(' ');
-  $('d-num').textContent=num1;$('d-mon').textContent=mon.join(' ')+', '+fmt(sel,{weekday:'long'});
-  $('d-today').textContent=Math.abs(diff)<2?['Вчера','Сегодня','Завтра'][diff+1]:'К сегодня';$('d-today').disabled=!diff;
-  $('d-sum').textContent=list.length?`${list.filter(i=>isDone(i,sel)).length} из ${plural(list.length,'дела','дел','дел')}`:outOf(sel)?'В плане пусто':'Ничего не запланировано';
+  const focus=document.activeElement?.id,sp=spheres(),list=onDay(sel),p=pct(list,sel),diff=between(today,sel),n=list.filter(i=>isDone(i,sel)).length;
+  hero(list,p);
+  $('d-h').textContent=(['Вчера','Сегодня','Завтра'][diff+1]||cap(fmt(sel,{weekday:'long'})))+', '+long(sel);$('d-num').textContent=+sel.slice(8);$('d-wd').textContent=WD[wd(sel)]+(diff?'':' · сегодня');
+  $('d-today').textContent='К сегодня';$('d-today').hidden=!diff;
+  $('d-sum').textContent=list.length?`${n} из ${list.length} · ${p}%`:outOf(sel)?'В плане пусто':'';html('d-seg',list.length>24?ln(p):list.length?seg(list.length,n):'');
   const has=!!outOf(sel);$('d-plan').textContent=has?'Изменить план':'Составить план';$('d-plan').className=has?'soft':'go';$('d-plan').hidden=sel<today;$('d-plan').disabled=!col;
-  $('d-pct').textContent=p??'—';$('d-pc').hidden=p===null;$('d-arc').style.strokeDashoffset=100-(p||0);$('d-arc').style.opacity=p?1:0;
-  rows();cards();week();year(sp);
+  rows();cards();wheel(sp);habits();money();week();
   const k=JSON.stringify(sp.map(s=>[s.id,s.name,s.color]));
   if(k!==key){key=k;
     const v=$('e-sphere').value;$('e-sphere').innerHTML=sp.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')+'<option value="">Без сферы</option>';$('e-sphere').value=v;
@@ -459,22 +644,38 @@ function draw(){
   }
   if(focus&&document.activeElement?.id!==focus)$(focus)?.focus({preventScroll:true});
 }
-function tab(t){for(const x of['day','week','year'])$('p-'+x).hidden=x!==t;all('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
+const PG={home:'Дашборд',habits:'Привычки',money:'Финансы',week:'Неделя'};let page='home';
+function tab(t){page=t;for(const x in PG)$('p-'+x).hidden=x!==t;all('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('h1').textContent=PG[t];$('sky').hidden=t!=='home';$('bar').classList.toggle('dk',t==='home');
+  if(t==='habits'){const c=$('mg').querySelector('.dh.now'),s=$('mg-s');if(c&&s.scrollWidth>s.clientWidth)s.scrollLeft=c.offsetLeft-s.clientWidth+80}}
 
-for(const kind of['task','habit'])$('l-'+kind).onchange=e=>{const{id}=e.target.dataset,on=e.target.checked;if(id)patch(id,kind==='task'?{doneOn:on?sel:null}:{marks:{[sel]:on}})};
-// маленькое окно с полями: книга, слово года, цель, серия
+const mark=(id,d,on)=>{const i=find(id);if(i)patch(id,i.kind==='task'?{doneOn:on?d:null}:{marks:{[d]:on}})};
+document.addEventListener('change',e=>{const{chk,d}=e.target.dataset;if(chk&&col){const i=find(chk),on=e.target.checked;mark(chk,d,on);if(on&&i?.kind==='task'&&!i.date)toast('Сделано: '+i.title,()=>mark(chk,d,false))}});
+// маленькое окно с полями: [ключ, подпись, значение, свойства поля | 'area' | список [значение, подпись]]
 let askOk=null,askDel=null;
 function ask(head,fields,ok,del){
   $('a-head').textContent=head;askOk=ok;askDel=del;$('a-del').hidden=!del;
-  $('a-fields').innerHTML=fields.map(([k,label,v,attr])=>`<label>${label}<input id="a-${k}" name="${k}" value="${esc(v??'')}" autocomplete="off" ${attr||'maxlength="120"'}></label>`).join('');
+  $('a-fields').innerHTML=fields.map(([k,label,v,a])=>`<label>${label}${Array.isArray(a)?`<select id="a-${k}" name="${k}">${a.map(([x,t])=>`<option value="${esc(x)}"${x===(v??'')?' selected':''}>${esc(t)}</option>`).join('')}</select>`:a==='area'?`<textarea id="a-${k}" name="${k}" rows="4" maxlength="2000">${esc(v??'')}</textarea>`:`<input id="a-${k}" name="${k}" value="${esc(v??'')}" autocomplete="off" ${a||'maxlength="120"'}>`}</label>`).join('');
   $('ask').showModal();$('a-fields').querySelector('input').focus();
 }
-$('a-form').onsubmit=e=>{e.preventDefault();askOk(Object.fromEntries([...$('a-fields').querySelectorAll('input')].map(i=>[i.name,i.type==='number'?num(i.value,0):i.value.trim()])));$('ask').close()};
+$('a-form').onsubmit=e=>{e.preventDefault();askOk(Object.fromEntries([...$('a-fields').querySelectorAll('input,select,textarea')].map(i=>[i.name,i.type==='number'?num(i.value,0):i.value.trim()])));$('ask').close()};
 $('a-no').onclick=()=>$('ask').close();$('a-del').onclick=()=>{$('ask').close();askDel()};
 const N0='type="number" min="0" step="any" inputmode="decimal"',N1='type="number" min="1" max="1000" inputmode="numeric" required';
 const drop=(i,what)=>()=>{save(i.id,r=>r.delete());toast(what,()=>put(i.id,body(i)))};
-const editGoal=g=>ask(g?'Цель':'Новая цель',[['title','Цель',g?.title,'maxlength="120" required'],['now','Сейчас',g?.now??0,N0],['target','Сколько нужно',g?.target??1,N0+' required'],['unit','Чего: книг, км, %',g?.unit]],v=>{if(v.title)g?patch(g.id,v):create({kind:'goal',...v})},g&&drop(g,'Цель удалена'));
+// этап одной строкой: «Доход 200к до 15 февраля»; неизменённая строка сохраняет свою дату и отметку
+const sline=s=>s.t+(s.date?' до '+long(s.date):'');
+const toSteps=(text,old)=>text.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30).map(l=>{const was=old.find(s=>sline(s)===l);if(was)return was;const p=parse(l,today),t=p.date?p.title.replace(/\s+до$/i,''):l,same=old.find(s=>s.t===t);return{t:t.slice(0,120),date:p.date,done:!!same?.done}});
+const editGoal=g=>ask(g?'Цель':'Новая цель',[['title','Цель',g?.title,'maxlength="120" required placeholder="Доход 300к в месяц"'],['sphere','Сфера',g?.sphere??'',[['','Без сферы'],...spheres().map(s=>[s.id,s.name])]],['due','Срок (можно не ставить)',g?.due,'type="date"'],['steps','Этапы, каждый с новой строки, можно с датой',steps(g).map(sline).join('\n'),'area'],['target','Сколько нужно, если цель в числах',num(g?.target,0)||'',N0],['now','Сколько уже есть',g?.now??0,N0],['unit','Чего: книг, км, тыс. ₽',g?.unit]],v=>{if(!v.title)return;v.steps=toSteps(v.steps,steps(g));
+  if(g)patch(g.id,v);else pick(create({kind:'goal',from:today,...v}))},g&&drop(g,'Цель удалена'));
+const pick=id=>{gsel=id;try{localStorage.setItem('goal',id)}catch{}draw()};
 const editRun=r=>ask(r?'Серия':'Новая серия',[['title','Без чего или что держишь',r?.title,'maxlength="120" required'],['since','С какого дня',r?.since??today,`type="date" max="${today}" required`]],v=>{if(v.title&&v.since)r?patch(r.id,v):create({kind:'run',...v})},r&&drop(r,'Серия удалена'));
+const editAcc=a=>{const now=a?balances(docs)[a.id]:0;ask(a?'Счёт':'Новый счёт',[['title','Название',a?.title,'maxlength="40" required placeholder="Основная карта"'],['now','Сколько на нём сейчас, ₽',a?now:'','type="number" step="any" inputmode="decimal" required'],['need','Сколько хочешь накопить, ₽ (если это копилка)',num(a?.need,0)||'',N0]],v=>{if(!v.title)return;const d={title:v.title,need:v.need,start:r2(num(a?.start,0)+v.now-now)};a?patch(a.id,d):create({kind:'acc',...d})},a&&drop(a,'Счёт удалён, операции остались'))};
+const OPN={out:'Расход',in:'Доход',move:'Перевод'};
+function editOp(type,o){
+  const ac=of('acc').map(a=>[a.id,a.title]),last=of('op').filter(x=>x.type===type).at(-1);if(o&&!find(o.acc))ac.unshift([o.acc,'удалённый счёт']);
+  ask(OPN[type],[['sum','Сумма, ₽',o?.sum,'type="number" min="0.01" step="0.01" inputmode="decimal" required'],['title',type==='in'?'Откуда':type==='out'?'На что':'Заметка',o?.title],...(type==='out'?[['cat','Категория',o?.cat||'food',Object.entries(CAT).map(([k,v])=>[k,v[0]])]]:[]),['acc',type==='move'?'Со счёта':'Счёт',o?.acc||last?.acc||ac[0][0],ac],...(type==='move'?[['to','На счёт',o?.to||ac.find(a=>a[0]!==(last?.acc||ac[0][0]))?.[0],ac]]:[]),['date','День',o?.date||(fday&&fday<=today?fday:today),'type="date" required']],v=>{
+    if(!(v.sum>0))return;if(type==='move'&&v.acc===v.to)return toast('Перевод на тот же счёт не записан');
+    v.sum=r2(v.sum);o?patch(o.id,v):create({kind:'op',type,...v});fm=v.date.slice(0,7);if(fday&&fday!==v.date)fday=''},o&&drop(o,OPN[type]+' удалён'));
+}
 $('r-book').onclick=()=>{const S=set();if(col)ask('Чтение',[['book','Книга',S.book],['bookPage','На какой странице',num(S.bookPage,0),N0],['bookTotal','Всего страниц',num(S.bookTotal,0),N0],['readGoal','Страниц в день',goalOf().read,N1]],setSet)};
 // план дня: привычки подставляем из прошлого плана, сегодняшние дела отмечены все
 const picked=()=>[...$('p-list').querySelectorAll('input')],lines=v=>v.split('\n').filter(x=>x.trim()).length;
@@ -488,16 +689,31 @@ $('p-list').onchange=$('p-new').oninput=planN;$('p-no').onclick=()=>$('plan').cl
 $('p-form').onsubmit=e=>{e.preventDefault();if(!col)return;
   upsert('log-'+sel,{kind:'log',date:sel,marks:{}},{out:picked().filter(x=>!x.checked).map(x=>x.value)});
   if($('p-new').value.trim())addLines($('p-new').value,sel);$('plan').close()};
-$('w-g').onclick=()=>{if(col)ask('Напитки',[['drinkGoal','Стаканов в день',goalOf().drink,N1.replace('1000','12')]],setSet)};
+$('w-g').onclick=()=>{if(col)ask('Напитки',[['drinkGoal','Стаканов в день, по 250 мл',goalOf().drink,N1.replace('1000','12')]],setSet)};
 $('m-g').onclick=()=>{if(col)ask('Движение',[['moveGoal','Минут в день',goalOf().move,N1]],setSet)};
 $('word-ed').onclick=()=>{const S=set();if(col)ask('Слово года',[['word','Слово',S.word,'maxlength="40"'],['wordNote','Что оно значит для тебя',S.wordNote]],setSet)};
-$('goal-add').onclick=()=>{if(col)editGoal()};$('run-add').onclick=()=>{if(col)editRun()};
+$('a-ed').onclick=()=>{const S=set();if(col)ask('Цель недели',[['aim','Что сделать',S.aim,'maxlength="80" placeholder="Тренировка"'],['aimNeed','Сколько раз за неделю',num(S.aimNeed,1),N1.replace('1000','7')]],setSet)};
+$('v-set').onclick=()=>ask('Вес, '+long(sel),[['weight','Килограммы',log(sel).weight||docs.filter(x=>x.kind==='log'&&x.weight).sort((a,b)=>a.date<b.date?1:-1)[0]?.weight,'type="number" min="20" max="400" step="0.1" inputmode="decimal" required']],setLog,log(sel).weight&&(()=>setLog({weight:null})));
+$('s-set').onclick=()=>{const L=log(sel),h=num(L.sleep,8),w=L.wake||'07:30';ask('Сон',[['bed','Лёг',clock(mins(w)-Math.round(h*60)),'type="time" required'],['wake','Встал',w,'type="time" required']],v=>setLog({wake:v.wake,sleep:r2(((mins(v.wake)-mins(v.bed)+1440)%1440||1440)/60)}),L.sleep&&(()=>setLog({sleep:null})))};
+$('run-add').onclick=()=>{if(col)editRun()};$('f-more').onclick=()=>{if(fday)fday='';else fall=!fall;draw()};
 $('w-').onclick=()=>{const l=drinks(sel).at(-1);if(l)setLog({marks:{[l[0]]:''}})};
-const step=(k,by,max)=>setLog({[k]:Math.max(0,Math.min(max,num(log(sel)[k],0)+by))});
-$('s+').onclick=()=>log(sel).sleep?step('sleep',.5,24):setLog({sleep:7});$('s-').onclick=()=>step('sleep',-.5,24);
+const step=(k,by,max)=>setLog({[k]:lim(num(log(sel)[k],0)+by,0,max)});
 $('m+').onclick=()=>step('move',10,1440);$('m-').onclick=()=>step('move',-10,1440);
 const pages=by=>{const was=num(log(sel).pages,0),n=Math.max(0,was+by),S=set();if(n===was)return;setLog({pages:n});if(S.book)setSet({bookPage:Math.max(0,num(S.bookPage,0)+n-was)})};
 $('r+').onclick=()=>pages(5);$('r-').onclick=()=>pages(-5);
+
+// шкала сна: нажать или провести; прокрутка страницы пальцем отметку не ставит
+let drag=0;const G=$('gauge'),gval=e=>{const r=G.getBoundingClientRect(),k=300/r.width,x=(e.clientX-r.x)*k-150,y=150-(e.clientY-r.y)*k;return lim(Math.round((4+5*(1-Math.atan2(Math.max(0,y),x)/Math.PI))*4)/4,4,9)};
+G.onpointerdown=e=>{if(!col||sel>today||e.button)return;G.setPointerCapture(e.pointerId);drag=gval(e);gauge(drag)};
+G.onpointermove=e=>{if(drag){drag=gval(e);gauge(drag)}};
+G.onpointerup=()=>{const v=drag;drag=0;if(v)setLog({sleep:v})};G.onpointercancel=()=>{drag=0;draw()};
+G.onkeydown=e=>{const by={ArrowRight:.25,ArrowUp:.25,ArrowLeft:-.25,ArrowDown:-.25}[e.key];if(!by||!col||sel>today)return;e.preventDefault();setLog({sleep:lim(num(log(sel).sleep,7)+by,4,9)})};
+// цель недели: потянуть кружок вправо; Enter с клавиатуры тоже отмечает
+let pull=null;const B=$('a-b');
+B.onpointerdown=e=>{const b=e.target.closest('[data-aim="1"]');if(b&&!b.disabled){pull={b,x:e.clientX,w:b.parentNode.clientWidth-56,v:0};b.setPointerCapture(e.pointerId)}};
+B.onpointermove=e=>{if(pull){pull.v=lim(e.clientX-pull.x,0,pull.w);pull.b.style.transform=`translateX(${pull.v}px)`}};
+B.onpointerup=B.onpointercancel=e=>{if(!pull)return;const{b,v,w}=pull;pull=null;if(e.type==='pointerup'&&v>w*.6)setLog({aim:true});else b.style.transform=''};
+B.onclick=e=>{const b=e.target.closest('[data-aim]');if(b&&(b.dataset.aim==='0'||!e.detail))setLog({aim:b.dataset.aim==='1'})};
 
 // строки с делами → задачи; сфера пустая, её можно выбрать потом
 function addLines(text,def){
@@ -506,49 +722,74 @@ function addLines(text,def){
   return list;
 }
 const undoAdd=l=>()=>l.forEach(x=>save(x.id,r=>r.delete()));
-const when=x=>{const n=between(today,x.date);return(n>=0&&n<3?['Сегодня','Завтра','Послезавтра'][n]:cap(fmt(x.date,{weekday:'short',day:'numeric',month:'long'})))+(x.time?' '+x.time:'')};
-$('dump-go').onclick=()=>{const v=$('dump-t').value;if(!col||!v.trim())return $('dump-t').focus();const l=addLines(v,today);$('dump-t').value='';
-  $('found').innerHTML=l.map(x=>`<li><b>${esc(when(x))}</b> ${esc(x.title)}</li>`).join('');toast('Разложено: '+plural(l.length,'дело','дела','дел'),()=>{undoAdd(l)();$('found').innerHTML='';$('dump-t').value=v})};
+const when=x=>{if(!x.date)return'Без даты';const n=between(today,x.date);return(n>=0&&n<3?['Сегодня','Завтра','Послезавтра'][n]:cap(fmt(x.date,{weekday:'short',day:'numeric',month:'long'})))+(x.time?' '+x.time:'')};
+$('dump').onsubmit=e=>{e.preventDefault();const v=$('dump-t').value;if(!col||!v.trim())return $('dump-t').focus();const l=addLines(v,'');$('dump-t').value='';$('dump-t').rows=1;
+  toast(l.length===1?`${when(l[0])}: ${l[0].title}`:`Добавлено: ${plural(l.length,'дело','дела','дел')}, по дням разложено ${l.filter(x=>x.date).length}`,()=>{undoAdd(l)();$('dump-t').value=v})};
+$('dump-t').oninput=e=>e.target.rows=lim(e.target.value.split('\n').length,1,8);
 $('quick').onsubmit=e=>{e.preventDefault();const v=$('q-t').value.trim();if(!v||!col)return;const l=addLines(v,sel);$('q-t').value='';if(l[0].date!==sel)toast(`${when(l[0])}: ${l[0].title}`,undoAdd(l))};
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.t){tab(d.t);scrollTo(0,0)}
+  if(d.t){tab(d.t);scrollTo(0,0);if(d.t==='week'&&innerWidth<=700)$('wg').querySelector('.now')?.scrollIntoView()}
   if(d.go)go(shift(sel,+d.go));
-  if(d.day)go(d.day);
+  if(d.day){go(d.day);tab('home');$('d-h').scrollIntoView({block:'start'})}
+  if(d.hm){hm=mshift(hm,+d.hm);draw()}
+  if(d.fm){fm=mshift(fm,+d.fm);fday='';fall=false;draw()}
+  if(d.fd){fday=fday===d.fd?'':d.fd;draw()}
+  if(d.p){per=+d.p;draw()}
+  if(d.gsel)pick(d.gsel);
   if(!col)return;
   if(d.edit&&find(d.edit))openEdit(find(d.edit));
-  if(d.new)openEdit({kind:d.new});
-  if(d.c&&drinks(sel).length<12){poured=Date.now().toString(36)+Math.random().toString(36).slice(2,5);setLog({marks:{[poured]:d.c}})}
+  if(d.new)openEdit({kind:d.new,date:d.date});
+  if(d.c&&drinks(sel).length<12)setLog({marks:{[Date.now().toString(36)+Math.random().toString(36).slice(2,5)]:d.c}});
   if(d.n){const k=b.parentNode.dataset.k,n=+d.n;setLog({[k]:num(log(sel)[k],0)===n?null:n})}
-  if(d.goal)editGoal(find(d.goal));if(d.run)editRun(find(d.run));
+  if(d.take){const i=find(d.take);patch(i.id,{date:sel});toast(`${when({date:sel})}: ${i.title}`,()=>patch(i.id,{date:''}))}
+  if(d.cell)mark(d.cell,d.d,!isDone(find(d.cell),d.d));
+  if('goal'in d)editGoal(find(d.goal));if(d.run)editRun(find(d.run));
+  if(d.now){const g=find(d.now);ask(g.title,[['now','Сколько уже есть'+(g.unit?', '+g.unit:''),g.now,N0+' required']],v=>patch(g.id,v))}
+  if(d.step){const g=find(d.step),was=steps(g),i=was.findIndex(x=>!x.done);if(i>=0){patch(g.id,{steps:was.map((x,n)=>n===i?{...x,done:true}:x)});toast(was.filter(x=>!x.done).length===1?'Цель достигнута: '+g.title:'Этап пройден: '+was[i].t,()=>patch(g.id,{steps:was}))}}
+  if('acc'in d)editAcc(find(d.acc));if(d.op)editOp(d.op);if(d.opx){const o=find(d.opx);editOp(o.type,o)}
   if(d.zero){const r=find(d.zero),was=r.since;patch(r.id,{since:today});toast('Серия началась заново',()=>patch(r.id,{since:was}))}
 });
-$('rate').oninput=e=>e.target.nextElementSibling.textContent=e.target.value;
+$('rate').oninput=e=>{e.target.nextElementSibling.textContent=e.target.value;e.target.style.setProperty('--v',(e.target.value-1)/.09+'%')};
 $('rate').onchange=e=>{if(col)patch(e.target.dataset.rate,{rate:+e.target.value})};
-$('d-today').onclick=()=>go(today);$('wk-open').onclick=()=>{tab('day');scrollTo(0,0)};
-$('add').onclick=()=>openEdit({kind:'task'});
-function setKind(k){const h=k==='habit';editing.kind=k;$('e-datebox').hidden=h;$('e-date').required=!h;$('e-daysbox').hidden=!h;$('e-err').hidden=true}
+$('d-today').onclick=()=>go(today);
+$('add').onclick=()=>{if(page==='money')return of('acc').length?editOp('out'):editAcc();openEdit({kind:page==='habits'?'habit':'task'})};
+function setKind(k){const h=k==='habit';editing.kind=k;$('e-datebox').hidden=$('e-goalbox').hidden=h;if(!of('goal').length)$('e-goalbox').hidden=true;$('e-daysbox').hidden=!h;$('e-err').hidden=true}
 function openEdit(i){
   editing={...i};const fresh=!i.id,sp=spheres();
   $('e-head').textContent=fresh?'Новое дело':i.kind==='habit'?'Привычка':'Задача';
   $('e-kind').hidden=!fresh;$('e-del').hidden=fresh;$('e-k'+i.kind).checked=true;
+  $('e-goal').innerHTML='<option value="">Без цели</option>'+of('goal').map(g=>`<option value="${esc(g.id)}">${esc(g.title)}</option>`).join('');$('e-goal').value=find(i.goal)?i.goal:'';
   $('e-title').value=i.title||'';$('e-sphere').value=fresh?sp[0]?.id||'':find(i.sphere)?i.sphere:'';
-  $('e-date').value=i.date||sel;$('e-time').value=i.time||'';$('e-len').value=String(i.len||1);if(!$('e-len').value)$('e-len').value='1';WD.forEach((_,n)=>$('e-d'+n).checked=i.days?i.days.includes(n):true);
+  $('e-date').value=i.date??sel;$('e-time').value=i.time||'';WD.forEach((_,n)=>$('e-d'+n).checked=i.days?i.days.includes(n):true);
   setKind(i.kind);$('edit').showModal();$('e-title').focus();
 }
 $('e-kind').onchange=e=>setKind(e.target.value);
 $('e-form').onsubmit=e=>{e.preventDefault();const title=$('e-title').value.trim(),i=editing,h=i.kind==='habit';if(!title||!col)return;
-  const data={title,sphere:$('e-sphere').value,time:$('e-time').value||null,len:+$('e-len').value};
+  const data={title,sphere:$('e-sphere').value,time:$('e-time').value||null};
   // shortcut: новое расписание пересчитывает и прошлые дни; хранить версии расписания, если это начнёт мешать
   if(h){data.days=WD.map((_,n)=>n).filter(n=>$('e-d'+n).checked);if(!data.days.length){$('e-err').hidden=false;return}}
-  else{data.date=$('e-date').value;if(i.doneOn&&i.doneOn<data.date)data.doneOn=null}
-  if(i.id)patch(i.id,data);else create({kind:i.kind,...data,...(h?{from:sel,to:null,marks:{}}:{doneOn:null})});
+  else{data.date=$('e-date').value;data.goal=$('e-goal').value;if(i.doneOn&&i.doneOn<data.date)data.doneOn=null}
+  if(i.id)patch(i.id,data);else create({kind:i.kind,...data,len:1,...(h?{from:sel<today?sel:today,to:null,marks:{}}:{doneOn:null})});
   $('edit').close()};
 $('e-no').onclick=()=>$('edit').close();
 $('e-del').onclick=()=>{const i=find(editing.id);$('edit').close();if(!i)return;
   if(i.kind==='habit'){patch(i.id,{to:today});toast('Привычка убрана, прошлые дни остались',()=>patch(i.id,{to:null}))}
   else{save(i.id,r=>r.delete());toast('Задача удалена',()=>put(i.id,body(i)))}};
+
+// свет на первом экране: рисуем мелко и растягиваем, поэтому он мягкий и почти ничего не стоит
+{const c=$('sky-c'),x=c.getContext('2d'),W=c.width=560,H=c.height=230,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const L=[[.38,.1,1.1,0,'255,236,205'],[.44,.09,1.5,1.9,'255,255,255'],[.48,.08,1.2,3.4,'205,184,255'],[.52,.06,1.7,5,'255,226,190'],[.43,.12,.8,2.6,'214,196,255']];
+const y=([b,a,f,p],u,t)=>H*(b+a*Math.sin(u*6.3*f+p+t*.22)+a*.4*Math.sin(u*15*f+p*2-t*.31));
+// мягкое пятно света: круг, растянутый в эллипс
+const glow=(u,v,w,h,a)=>{x.save();x.translate(u*W,v*H);x.scale(w*W,h*H);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(255,232,220,${a})`);g.addColorStop(1,'rgba(255,232,220,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()};
+const paint=t=>{x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+  for(let i=0;i<14;i++)glow((i*.618+.02*Math.sin(t*.2+i))%1,.36,.02+i%4*.012,.5,.13+.07*Math.sin(i*2+t*.5));
+  glow(.52,.42,.42,.34,.2);
+  for(const l of L){x.beginPath();for(let i=-2;i<=62;i++)x.lineTo(i*W/60,y(l,i/60,t));for(let k=1;k<=12;k++){x.lineWidth=k*k*.42+1;x.strokeStyle=`rgba(${l[4]},${k===1?.8:.2/k})`;x.stroke()}}};
+paint(4);if(!still){let at=0;const run=ms=>{requestAnimationFrame(run);if(ms-at<50||page!=='home'||scrollY>620)return;at=ms;paint(4+ms/1000)};requestAnimationFrame(run)}
+new ResizeObserver(()=>root.style.setProperty('--hero',$('hero').offsetHeight+'px')).observe($('hero'))}
 
 $('cfg2').onclick=()=>$('sph').showModal();
 $('k-save').onclick=async()=>{
@@ -593,7 +834,7 @@ $('mode').onclick=()=>{const l=!root.classList.contains('light');try{localStorag
   const r=$('mode').getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
   document.startViewTransition(()=>setMode(l)).ready.then(()=>root.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${Math.hypot(innerWidth,innerHeight)}px at ${x}px ${y}px)`]},{duration:600,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'})).catch(()=>{})};
 
-tab('day');draw();
+tab('home');draw();
 (async()=>{
   const off='Браузер не даёт сохранять отметки. Открой страницу в обычном окне, не в приватном.',ready=on=>['add','cfg2'].map($).concat(all('[data-new]')).forEach(b=>b.disabled=!on);
   const late=setTimeout(()=>$('note').textContent='Пока нет связи с хранилищем отметок, жду ответа…',10000);
