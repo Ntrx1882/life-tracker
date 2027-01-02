@@ -57,7 +57,8 @@ button:disabled{opacity:.45;cursor:default}
 
 /* первый экран: свет и главная цель */
 #sky{position:absolute;z-index:-1;top:0;left:50%;width:100vw;height:calc(var(--hero,700px) + 110px);transform:translateX(-50%);overflow:hidden;background:linear-gradient(180deg,#6b4450 0,#5a3044 200px,#2d0b1e 370px,#34101fe0 72%,#34101f00)}
-#sky canvas{width:100%;height:430px;display:block;-webkit-mask-image:linear-gradient(#000 62%,transparent 92%);mask-image:linear-gradient(#000 62%,transparent 92%)}
+#sky canvas{position:absolute;top:0;left:-50px;width:calc(100% + 100px);height:430px;-webkit-mask-image:linear-gradient(#000 62%,transparent 92%);mask-image:linear-gradient(#000 62%,transparent 92%)}
+#sky-b{filter:blur(13px)}
 .light #sky{height:calc(var(--hero,700px) + 84px);border-radius:0 0 28px 28px;background:linear-gradient(180deg,#6b4450 0,#5a3044 200px,#2d0b1e 370px,#5a1c3d)}
 #hero{display:flex;flex-direction:column;min-height:min(680px,calc(100vh - 84px));padding-top:236px}
 #hero .mid{text-align:center;display:grid;justify-items:center;gap:8px}#hero .mid .tag{display:flex;align-items:center;gap:6px;font-size:15px}
@@ -152,7 +153,7 @@ dialog .row{flex-wrap:wrap}dialog .row>:first-child{margin-right:auto}
 @media(max-width:1200px){#mg .nm{background:var(--pop);box-shadow:0 0 0 3px var(--pop)}}
 @media(max-width:1100px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.cols>div:last-child{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#wg,.four{grid-template-columns:repeat(2,minmax(0,1fr))}.fin{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){#app{padding:10px 12px 32px}.bar{grid-template-columns:1fr auto;margin-bottom:12px;min-height:44px}.bar h1{font-size:22px}.tabs{grid-column:1/-1;order:3}.tabs button{flex:1;padding:0;font-size:14px}.tools{gap:6px}.tools .go{padding:0 14px}
-#sky canvas{height:330px}#hero{min-height:0;padding-top:130px}#g-step{margin-top:14px}#hero .low{gap:16px}.strip{margin:10px -12px 0;padding:4px 12px 10px}
+#sky canvas{top:34px;height:330px}#hero{min-height:0;padding-top:130px}#g-step{margin-top:14px}#hero .low{gap:16px}.strip{margin:10px -12px 0;padding:4px 12px 10px}
 .dayhead{margin:16px 0 12px}.dayhead h2{width:100%;font-size:21px}.cols,#wg{grid-template-columns:minmax(0,1fr);gap:12px}.cols>div,.cols>div:last-child{display:contents}.card{padding:16px}#wg .card{min-height:0}
 #todo{order:1}#water{order:2}#sleep{order:3}#habits{order:4}#read{order:5}#aim{order:6}#move{order:7}#mood{order:8}#weight{order:9}#inbox{order:10}#word{order:11}
 #wheel{grid-template-columns:minmax(0,1fr)}#radar{max-width:300px}.four{gap:10px}.four .n{font-size:23px}
@@ -267,7 +268,7 @@ const store=(()=>{
 })();
 </script>
 <div id="app">
-  <div id="sky"><canvas id="sky-c" aria-hidden="true"></canvas></div>
+  <div id="sky" aria-hidden="true"><canvas id="sky-b"></canvas><canvas id="sky-c"></canvas></div>
   <div class="bar" id="bar"><h1 id="h1">Дашборд</h1>
     <div class="tabs" id="tabs" role="group" aria-label="Раздел"><button data-t="home">Дашборд</button><button data-t="habits">Привычки</button><button data-t="money">Финансы</button><button data-t="week">Неделя</button></div>
     <div class="tools"><button class="rnd" id="cfg2" aria-label="Настройки" disabled></button><button class="rnd" id="mode" aria-label="Сменить тему"></button><button class="go" id="add" disabled>+ Добавить</button></div></div>
@@ -778,17 +779,23 @@ $('e-del').onclick=()=>{const i=find(editing.id);$('edit').close();if(!i)return;
   if(i.kind==='habit'){patch(i.id,{to:today});toast('Привычка убрана, прошлые дни остались',()=>patch(i.id,{to:null}))}
   else{save(i.id,r=>r.delete());toast('Задача удалена',()=>put(i.id,body(i)))}};
 
-// свет на первом экране: рисуем мелко и растягиваем, поэтому он мягкий и почти ничего не стоит
-{const c=$('sky-c'),x=c.getContext('2d'),W=c.width=560,H=c.height=230,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// свет на первом экране: сами линии — в полном разрешении экрана, сияние вокруг — отдельный маленький слой, его размывает CSS
+{const c=$('sky-c'),b=$('sky-b'),x=c.getContext('2d'),z=b.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const L=[[.38,.1,1.1,0,'255,236,205'],[.44,.09,1.5,1.9,'255,255,255'],[.48,.08,1.2,3.4,'205,184,255'],[.52,.06,1.7,5,'255,226,190'],[.43,.12,.8,2.6,'214,196,255']];
-const y=([b,a,f,p],u,t)=>H*(b+a*Math.sin(u*6.3*f+p+t*.22)+a*.4*Math.sin(u*15*f+p*2-t*.31));
-// мягкое пятно света: круг, растянутый в эллипс
-const glow=(u,v,w,h,a)=>{x.save();x.translate(u*W,v*H);x.scale(w*W,h*H);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(255,232,220,${a})`);g.addColorStop(1,'rgba(255,232,220,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()};
-const paint=t=>{x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+const y=([b,a,f,p],u,t)=>b+a*Math.sin(u*6.3*f+p+t*.22)+a*.4*Math.sin(u*15*f+p*2-t*.31);
+const line=(g,l,t,n)=>{const{width:W,height:H}=g.canvas;g.beginPath();for(let i=0;i<=n;i++)g.lineTo(i*W/n,H*y(l,i/n,t))};
+const glow=(u,v,w,h,a)=>{const{width:W,height:H}=b;z.save();z.translate(u*W,v*H);z.scale(w*W,h*H);const g=z.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(255,232,220,${a})`);g.addColorStop(1,'rgba(255,232,220,0)');z.fillStyle=g;z.fillRect(-1,-1,2,2);z.restore()};
+let k=1,at=0;
+const paint=t=>{
+  z.clearRect(0,0,b.width,b.height);z.globalCompositeOperation='lighter';
   for(let i=0;i<14;i++)glow((i*.618+.02*Math.sin(t*.2+i))%1,.36,.02+i%4*.012,.5,.13+.07*Math.sin(i*2+t*.5));
-  glow(.52,.42,.42,.34,.2);
-  for(const l of L){x.beginPath();for(let i=-2;i<=62;i++)x.lineTo(i*W/60,y(l,i/60,t));for(let k=1;k<=12;k++){x.lineWidth=k*k*.42+1;x.strokeStyle=`rgba(${l[4]},${k===1?.8:.2/k})`;x.stroke()}}};
-paint(4);if(!still){let at=0;const run=ms=>{requestAnimationFrame(run);if(ms-at<50||page!=='home'||scrollY>620)return;at=ms;paint(4+ms/1000)};requestAnimationFrame(run)}
+  glow(.52,.42,.42,.34,.16);
+  for(const l of L){line(z,l,t,60);for(const[w,a]of[[22,.2],[7,.65]]){z.lineWidth=w/3;z.strokeStyle=`rgba(${l[4]},${a})`;z.stroke()}}
+  x.clearRect(0,0,c.width,c.height);x.globalCompositeOperation='lighter';x.lineJoin='round';
+  for(const l of L){line(x,l,t,240);for(const[w,a]of[[11,.025],[9.4,.03],[8,.04],[6.7,.05],[5.5,.06],[4.4,.08],[3.4,.11],[2.5,.18],[1.5,1]]){x.lineWidth=w*k;x.strokeStyle=`rgba(${l[4]},${a})`;x.stroke()}}};
+const now=()=>still?4:4+performance.now()/1000;
+new ResizeObserver(()=>{const w=c.clientWidth,h=c.clientHeight;if(!w)return;k=Math.min(devicePixelRatio||1,3,3400/w);c.width=w*k;c.height=h*k;b.width=w/3;b.height=h/3;paint(now())}).observe(c);
+if(!still){const run=ms=>{requestAnimationFrame(run);if(ms-at<32||page!=='home'||scrollY>430)return;at=ms;paint(now())};requestAnimationFrame(run)}
 new ResizeObserver(()=>root.style.setProperty('--hero',$('hero').offsetHeight+'px')).observe($('hero'))}
 
 $('cfg2').onclick=()=>$('sph').showModal();
